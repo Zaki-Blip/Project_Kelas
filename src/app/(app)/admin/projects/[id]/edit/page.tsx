@@ -5,8 +5,8 @@ import { ProjectForm } from "@/components/admin/ProjectForm";
 import { safeAdminReturnPath } from "@/lib/admin/paths";
 import {
   getAdminProjectForEdit,
+  getAdminStudents,
   getAdminTaxonomies,
-  getAdminUsers,
 } from "@/lib/admin/queries";
 import { requireAdmin } from "@/lib/auth/guards";
 import { cn } from "@/lib/cn";
@@ -31,9 +31,8 @@ export default async function EditProjectPage({
   params: Params;
   searchParams: SearchParams;
 }) {
-  await requireAdmin("/admin");
-
   const { id } = await params;
+  await requireAdmin(`/admin/projects/${id}/edit`);
   const projectId = parseAdminId(id);
 
   if (!projectId) {
@@ -42,10 +41,10 @@ export default async function EditProjectPage({
 
   const query = await searchParams;
   const returnTo = safeAdminReturnPath(firstParam(query.returnTo));
-  const [project, taxonomies, users] = await Promise.all([
+  const [project, taxonomies, students] = await Promise.all([
     getAdminProjectForEdit(projectId),
     getAdminTaxonomies(),
-    getAdminUsers(),
+    getAdminStudents(),
   ]);
 
   if (!project) {
@@ -69,7 +68,7 @@ export default async function EditProjectPage({
         mode="edit"
         project={project}
         taxonomies={taxonomies}
-        users={users}
+        students={students}
         returnTo={returnTo}
       />
     </section>

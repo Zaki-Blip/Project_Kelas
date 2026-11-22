@@ -25,7 +25,6 @@ export async function SiteFooter() {
 
         <nav className={styles.nav} aria-label="Navigasi footer">
           <Link href="/">Beranda</Link>
-          <Link href="/about">Tentang</Link>
           {user ? (
             <>
               <Link href="/dashboard">Galeri</Link>
@@ -39,6 +38,7 @@ export async function SiteFooter() {
               <Link href="/register">Daftar</Link>
             </>
           )}
+          <Link href="/about">Tentang</Link>
         </nav>
 
         <p className={styles.copy}>© 2026 KaryaKelas. XII RPL 1.</p>

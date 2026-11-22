@@ -14,7 +14,7 @@ const categoryIdSchema = z
 const creatorIdSchema = z
   .string()
   .trim()
-  .min(1, "Creator wajib dipilih.")
+  .min(1, "Pembuat wajib dipilih.")
   .max(30);
 const technologyIdSchema = z
   .string()

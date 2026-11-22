@@ -98,23 +98,25 @@ model Technology {
 }
 
 model Project {
-  id            String        @id @default(cuid()) @db.VarChar(30)
-  slug          String        @unique @db.VarChar(160)
-  title         String        @db.VarChar(160)
-  summary       String        @db.VarChar(280)
-  description   String        @db.Text
-  thumbnailPath String?       @map("thumbnail_path") @db.VarChar(2048)
-  status        ProjectStatus @default(DRAFT)
-  githubUrl     String?       @map("github_url") @db.VarChar(2048)
-  previewUrl    String?       @map("preview_url") @db.VarChar(2048)
-  creatorId     String        @map("creator_id") @db.VarChar(30)
-  categoryId    String        @map("category_id") @db.VarChar(30)
-  publishedAt   DateTime?     @map("published_at") @db.DateTime(3)
+  id               String        @id @default(cuid()) @db.VarChar(30)
+  slug             String        @unique @db.VarChar(160)
+  title            String        @db.VarChar(160)
+  summary          String        @db.VarChar(280)
+  description      String        @db.Text
+  thumbnailPath    String?       @map("thumbnail_path") @db.VarChar(2048)
+  status           ProjectStatus @default(DRAFT)
+  githubUrl        String?       @map("github_url") @db.VarChar(2048)
+  previewUrl       String?       @map("preview_url") @db.VarChar(2048)
+  creatorId        String?       @map("creator_id") @db.VarChar(30)
+  creatorStudentId String?       @map("creator_student_id") @db.VarChar(30)
+  categoryId       String        @map("category_id") @db.VarChar(30)
+  publishedAt      DateTime?     @map("published_at") @db.DateTime(3)
 
   createdAt DateTime @default(now()) @map("created_at") @db.DateTime(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.DateTime(3)
 
-  creator             User                @relation("ProjectCreator", fields: [creatorId], references: [id], onDelete: Restrict)
+  creator             User?               @relation("ProjectCreator", fields: [creatorId], references: [id], onDelete: Restrict)
+  creatorStudent      StudentProfile?     @relation("ProjectCreatorStudent", fields: [creatorStudentId], references: [id], onDelete: SetNull)
   category            Category            @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   members             ProjectMember[]
   images              ProjectImage[]
@@ -122,10 +124,12 @@ model Project {
 
   @@index([categoryId])
   @@index([creatorId])
+  @@index([creatorStudentId])
   @@index([title])
   @@index([status, publishedAt, id])
   @@index([status, categoryId, publishedAt, id])
   @@index([status, creatorId])
+  @@index([status, creatorStudentId])
   @@index([updatedAt, id])
   @@map("projects")
 }
@@ -133,14 +137,18 @@ model Project {
 model ProjectMember {
   id        String   @id @default(cuid()) @db.VarChar(30)
   projectId String   @map("project_id") @db.VarChar(30)
-  userId    String   @map("user_id") @db.VarChar(30)
+  userId    String?  @map("user_id") @db.VarChar(30)
+  studentId String?  @map("student_id") @db.VarChar(30)
   createdAt DateTime @default(now()) @map("created_at") @db.DateTime(3)
 
-  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user    User?           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  student StudentProfile? @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
   @@unique([projectId, userId])
+  @@unique([projectId, studentId])
   @@index([userId])
+  @@index([studentId])
   @@map("project_members")
 }
 
@@ -205,17 +213,20 @@ model ClassProfile {
 }
 
 model StudentProfile {
-  id           String  @id @default(cuid()) @db.VarChar(30)
-  name         String  @db.VarChar(80)
-  role         String? @db.VarChar(80)
-  bio          String? @db.Text
-  photoPath    String  @map("photo_path") @db.VarChar(2048)
-  socialLinks  String? @map("social_links") @db.Text
-  sortOrder    Int     @default(0) @map("sort_order")
-  isVisible    Boolean @default(true) @map("is_visible")
+  id          String  @id @default(cuid()) @db.VarChar(30)
+  name        String  @db.VarChar(80)
+  role        String? @db.VarChar(80)
+  bio         String? @db.Text
+  photoPath   String  @map("photo_path") @db.VarChar(2048)
+  socialLinks String? @map("social_links") @db.Text
+  sortOrder   Int     @default(0) @map("sort_order")
+  isVisible   Boolean @default(true) @map("is_visible")
 
   createdAt DateTime @default(now()) @map("created_at") @db.DateTime(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.DateTime(3)
+
+  projectCreations   Project[]       @relation("ProjectCreatorStudent")
+  projectMemberships ProjectMember[]
 
   @@index([isVisible, sortOrder, name])
   @@index([sortOrder, name])

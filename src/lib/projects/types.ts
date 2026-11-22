@@ -1,3 +1,9 @@
+export type ProjectPerson = {
+  id: string;
+  name: string;
+  role: string | null;
+};
+
 export type ProjectCardData = {
   id: string;
   slug: string;
@@ -8,10 +14,7 @@ export type ProjectCardData = {
     name: string;
     slug: string;
   };
-  creator: {
-    fullName: string;
-    username: string;
-  };
+  creator: ProjectPerson;
   technologies: Array<{
     name: string;
     slug: string;
@@ -35,14 +38,8 @@ export type ProjectDetailData = {
     name: string;
     slug: string;
   };
-  creator: {
-    fullName: string;
-    username: string;
-  };
-  members: Array<{
-    fullName: string;
-    username: string;
-  }>;
+  creator: ProjectPerson;
+  members: ProjectPerson[];
   images: Array<{
     id: string;
     imagePath: string;

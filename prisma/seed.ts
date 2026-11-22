@@ -28,14 +28,6 @@ const prisma = new PrismaClient({
   adapter: createPrismaAdapter(databaseUrl),
 });
 
-function requiredEnv(name: string): string {
-  const value = process.env[name]?.trim();
-  if (!value) {
-    throw new Error(`${name} is required to run the seed.`);
-  }
-  return value;
-}
-
 async function hashPassword(password: string): Promise<string> {
   return hash(password, ARGON_OPTIONS);
 }
@@ -305,55 +297,26 @@ const demoProjects: DemoProject[] = [
   },
 ];
 
-async function seedAdmin(): Promise<string> {
-  const fullName = requiredEnv("SEED_ADMIN_NAME");
-  const username = requiredEnv("SEED_ADMIN_USERNAME").toLowerCase();
-  const email = requiredEnv("SEED_ADMIN_EMAIL").toLowerCase();
-  const password = requiredEnv("SEED_ADMIN_PASSWORD");
-
-  if (password.length < 8) {
-    throw new Error("SEED_ADMIN_PASSWORD must be at least 8 characters.");
-  }
-
-  const passwordHash = await hashPassword(password);
-  const admin = await prisma.user.upsert({
-    where: { email },
-    create: {
-      fullName,
-      username,
-      email,
-      passwordHash,
-      role: Role.ADMIN,
-    },
-    update: {
-      fullName,
-      username,
-      passwordHash,
-      role: Role.ADMIN,
-    },
-    select: { id: true },
-  });
-
-  return admin.id;
-}
+const DEMO_USER_PASSWORD = "UserKarya123!";
 
 async function seedDemoUsers(): Promise<Map<string, string>> {
   const userIds = new Map<string, string>();
+  const demoPasswordHash = await hashPassword(DEMO_USER_PASSWORD);
 
   for (const user of demoUsers) {
-    const passwordHash = await hashPassword(randomBytes(32).toString("base64url"));
     const record = await prisma.user.upsert({
       where: { email: user.email },
       create: {
         fullName: user.fullName,
         username: user.username,
         email: user.email,
-        passwordHash,
+        passwordHash: demoPasswordHash,
         role: Role.USER,
       },
       update: {
         fullName: user.fullName,
         username: user.username,
+        passwordHash: demoPasswordHash,
         role: Role.USER,
       },
       select: { id: true },
@@ -365,11 +328,35 @@ async function seedDemoUsers(): Promise<Map<string, string>> {
   return userIds;
 }
 
+async function seedAdmin(): Promise<void> {
+  const adminName = process.env.SEED_ADMIN_NAME || "Admin KaryaKelas";
+  const adminUsername = (process.env.SEED_ADMIN_USERNAME || "admin").toLowerCase();
+  const adminEmail = (process.env.SEED_ADMIN_EMAIL || "admin@karyakelas.local").toLowerCase();
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD || "AdminKarya123!";
+  const adminPasswordHash = await hashPassword(adminPassword);
+
+  await prisma.user.upsert({
+    where: { email: adminEmail },
+    create: {
+      fullName: adminName,
+      username: adminUsername,
+      email: adminEmail,
+      passwordHash: adminPasswordHash,
+      role: Role.ADMIN,
+    },
+    update: {
+      fullName: adminName,
+      username: adminUsername,
+      passwordHash: adminPasswordHash,
+      role: Role.ADMIN,
+    },
+  });
+
+  console.log(`Admin user ready: ${adminUsername} (${adminEmail}) / password: ${adminPassword}`);
+}
+
 async function main() {
   console.log("Seeding KaryaKelas...");
-
-  const adminId = await seedAdmin();
-  console.log("Admin ready.");
 
   for (const category of categories) {
     await prisma.category.upsert({
@@ -389,12 +376,45 @@ async function main() {
 
   console.log(`${categories.length} categories and ${technologies.length} technologies ready.`);
 
+  await seedAdmin();
+
   if (process.env.SEED_DEMO_DATA !== "true") {
     console.log("SEED_DEMO_DATA is not true. Demo users and projects were skipped.");
     return;
   }
 
   const demoUserIds = await seedDemoUsers();
+  const studentIds = new Map<string, string>([
+    ["budi", "demo-student-budi"],
+    ["sari", "demo-student-sari"],
+    ["raka", "demo-student-raka"],
+    ["nabila", "demo-student-nabila"],
+  ]);
+
+  // Projects reference class-profile members. Create the four project members
+  // before the project rows so the new foreign keys are satisfied; the full
+  // profile details are filled in later in this seed.
+  for (const user of demoUsers) {
+    const studentId = studentIds.get(user.key);
+
+    if (!studentId) {
+      continue;
+    }
+
+    await prisma.studentProfile.upsert({
+      where: { id: studentId },
+      create: {
+        id: studentId,
+        name: user.fullName,
+        role: "Anggota",
+        photoPath: `/seed/profiles/${user.key}.png`,
+      },
+      update: {
+        name: user.fullName,
+      },
+    });
+  }
+
   const categoryRecords = await prisma.category.findMany({
     where: { slug: { in: categories.map((category) => category.slug) } },
     select: { id: true, slug: true },
@@ -409,14 +429,14 @@ async function main() {
 
   for (const project of demoProjects) {
     const categoryId = categoryIds.get(project.category);
-    const creatorId = demoUserIds.get(project.creator);
+    const creatorStudentId = studentIds.get(project.creator);
 
-    if (!categoryId || !creatorId) {
+    if (!categoryId || !creatorStudentId) {
       throw new Error(`Missing relation for project ${project.slug}.`);
     }
 
     const memberIds = project.members
-      .map((member) => demoUserIds.get(member))
+      .map((member) => studentIds.get(member))
       .filter((id): id is string => Boolean(id));
     const projectTechnologyIds = project.technologies
       .map((technology) => technologyIds.get(technology))
@@ -434,10 +454,10 @@ async function main() {
         githubUrl: project.githubUrl,
         previewUrl: project.previewUrl,
         publishedAt: project.publishedAt ? new Date(project.publishedAt) : null,
-        creatorId,
+        creatorStudentId,
         categoryId,
         members: {
-          create: memberIds.map((userId) => ({ userId })),
+          create: memberIds.map((studentId) => ({ studentId })),
         },
         images: {
           create: project.screenshots,
@@ -455,11 +475,11 @@ async function main() {
         githubUrl: project.githubUrl,
         previewUrl: project.previewUrl,
         publishedAt: project.publishedAt ? new Date(project.publishedAt) : null,
-        creatorId,
+        creatorStudentId,
         categoryId,
         members: {
           deleteMany: {},
-          create: memberIds.map((userId) => ({ userId })),
+          create: memberIds.map((studentId) => ({ studentId })),
         },
         images: {
           deleteMany: {},
@@ -625,7 +645,7 @@ async function main() {
     });
   }
 
-  console.log(`${demoProjects.length} demo projects ready. Admin id: ${adminId.slice(0, 6)}...`);
+  console.log(`${demoProjects.length} demo projects ready.`);
   console.log(`${demoPklSubmissions.length} demo PKL submissions ready.`);
   console.log(`1 class profile and ${demoStudentProfiles.length} student profiles ready.`);
 }

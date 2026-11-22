@@ -32,7 +32,7 @@ export function ProjectTable({ projects, returnTo }: ProjectTableProps) {
             <th scope="col">Project</th>
             <th scope="col">Status</th>
             <th scope="col">Kategori</th>
-            <th scope="col">Creator</th>
+            <th scope="col">Pembuat</th>
             <th scope="col">Diperbarui</th>
             <th scope="col">Aksi</th>
           </tr>
@@ -65,7 +65,9 @@ export function ProjectTable({ projects, returnTo }: ProjectTableProps) {
                 <td>{project.categoryName}</td>
                 <td>
                   <span className={styles.creatorName}>{project.creatorName}</span>
-                  <span className={styles.username}>@{project.creatorUsername}</span>
+                  {project.creatorRole ? (
+                    <span className={styles.username}>{project.creatorRole}</span>
+                  ) : null}
                 </td>
                 <td>
                   <time dateTime={project.updatedAt.toISOString()}>

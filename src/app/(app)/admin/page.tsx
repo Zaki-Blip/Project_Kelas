@@ -74,7 +74,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
             type="search"
             defaultValue={filters.q}
             maxLength={100}
-            placeholder="Judul, slug, atau nama creator…"
+            placeholder="Judul, slug, atau nama pembuat…"
             className={styles.searchInput}
           />
         </div>

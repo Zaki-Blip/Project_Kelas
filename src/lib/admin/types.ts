@@ -10,7 +10,7 @@ export type AdminProjectListItem = {
   status: "DRAFT" | "PUBLISHED";
   categoryName: string;
   creatorName: string;
-  creatorUsername: string;
+  creatorRole: string;
   updatedAt: Date;
 };
 
@@ -48,10 +48,11 @@ export type AdminTaxonomyOptions = {
   technologies: AdminTaxonomyOption[];
 };
 
-export type AdminUserOption = {
+export type AdminStudentOption = {
   id: string;
-  fullName: string;
-  username: string;
+  name: string;
+  role: string | null;
+  isVisible: boolean;
 };
 
 export type AdminCategoryRow = {

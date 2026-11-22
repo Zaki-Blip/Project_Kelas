@@ -1,14 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { getSessionCookieName } from "@/lib/auth/constants";
 import {
   getPreviewFrameSources,
   parsePreviewAllowedHosts,
 } from "@/lib/preview/allowlist";
 
 const PROTECTED_PATHS = [
-  "/dashboard",
   "/admin",
+  "/dashboard",
   "/projects",
   "/laporan-pkl",
   "/profil-kelas",
@@ -17,6 +16,13 @@ const PROTECTED_PATHS = [
 function isProtectedPath(pathname: string): boolean {
   return PROTECTED_PATHS.some(
     (path) => pathname === path || pathname.startsWith(`${path}/`),
+  );
+}
+
+function hasSessionCookie(request: NextRequest): boolean {
+  return (
+    request.cookies.has("kk_session") ||
+    request.cookies.has("__Host-kk_session")
   );
 }
 
@@ -54,7 +60,7 @@ export function proxy(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const contentSecurityPolicy = buildContentSecurityPolicy(nonce);
 
-  if (isProtectedPath(pathname) && !request.cookies.has(getSessionCookieName())) {
+  if (isProtectedPath(pathname) && !hasSessionCookie(request)) {
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("next", `${pathname}${search}`);
 

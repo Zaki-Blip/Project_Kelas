@@ -10,7 +10,6 @@ import { getAdminNotice } from "@/lib/admin/notices";
 import { getPaginationItems } from "@/lib/projects/pagination";
 import {
   buildGalleryHref,
-  getLoginNextHref,
   getProjectHref,
   getProjectPreviewHref,
 } from "@/lib/projects/urls";
@@ -85,14 +84,6 @@ describe("project URLs", () => {
     );
   });
 
-  it("builds login redirects with the next path", () => {
-    expect(getLoginNextHref("/projects/kasir-kita")).toBe(
-      "/login?next=%2Fprojects%2Fkasir-kita",
-    );
-    expect(getLoginNextHref("/projects/kasir-kita?tab=preview")).toBe(
-      "/login?next=%2Fprojects%2Fkasir-kita%3Ftab%3Dpreview",
-    );
-  });
 
   it("builds gallery hrefs from filters", () => {
     expect(buildGalleryHref({ q: "", page: 1 })).toBe("/dashboard");

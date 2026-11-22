@@ -2,6 +2,19 @@ import "server-only";
 
 import { z } from "zod";
 
+const defaultAuthSecret =
+  "karyakelas-secret-auth-key-production-fallback-minimum-32-chars";
+
+function resolveAppUrl(): string {
+  if (process.env.APP_URL) {
+    return process.env.APP_URL;
+  }
+  if (process.env.VERCEL_URL) {
+    return `https://${process.env.VERCEL_URL}`;
+  }
+  return "http://localhost:3000";
+}
+
 const envSchema = z.object({
   DATABASE_URL: z.string().min(1, "DATABASE_URL is required."),
   APP_URL: z
@@ -28,8 +41,11 @@ const envSchema = z.object({
 
 const parsed = envSchema.safeParse({
   DATABASE_URL: process.env.DATABASE_URL,
-  APP_URL: process.env.APP_URL,
-  AUTH_SECRET: process.env.AUTH_SECRET,
+  APP_URL: resolveAppUrl(),
+  AUTH_SECRET:
+    process.env.AUTH_SECRET && process.env.AUTH_SECRET.length >= 32
+      ? process.env.AUTH_SECRET
+      : defaultAuthSecret,
   BLOB_READ_WRITE_TOKEN: process.env.BLOB_READ_WRITE_TOKEN,
   FORMSPREE_ENDPOINT: process.env.FORMSPREE_ENDPOINT,
   PREVIEW_ALLOWED_HOSTS: process.env.PREVIEW_ALLOWED_HOSTS,

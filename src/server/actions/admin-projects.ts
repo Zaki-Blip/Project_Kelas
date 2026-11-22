@@ -141,7 +141,7 @@ export async function saveProjectAction(
 
   const technologyIds = Array.from(new Set(data.technologyIds));
   const memberIds = Array.from(new Set(data.memberIds)).filter(
-    (userId) => userId !== data.creatorId,
+    (studentId) => studentId !== data.creatorId,
   );
 
   try {
@@ -150,7 +150,7 @@ export async function saveProjectAction(
         where: { id: data.categoryId },
         select: { id: true },
       }),
-      prisma.user.findUnique({
+      prisma.studentProfile.findUnique({
         where: { id: data.creatorId },
         select: { id: true },
       }),
@@ -158,7 +158,7 @@ export async function saveProjectAction(
         where: { id: { in: technologyIds } },
         select: { id: true },
       }),
-      prisma.user.findMany({
+      prisma.studentProfile.findMany({
         where: { id: { in: memberIds } },
         select: { id: true },
       }),
@@ -169,7 +169,7 @@ export async function saveProjectAction(
     }
 
     if (!creator) {
-      fieldErrors.creatorId = ["Creator tidak ditemukan."];
+      fieldErrors.creatorId = ["Pembuat tidak ditemukan di profil kelas."];
     }
 
     if (technologies.length !== technologyIds.length) {
@@ -261,13 +261,13 @@ export async function saveProjectAction(
           status: data.status,
           githubUrl,
           previewUrl,
-          creatorId: data.creatorId,
+          creatorStudentId: data.creatorId,
           categoryId: data.categoryId,
           publishedAt:
             data.status === "PUBLISHED" ? (existing.publishedAt ?? new Date()) : null,
           members: {
             deleteMany: {},
-            create: memberIds.map((userId) => ({ userId })),
+            create: memberIds.map((studentId) => ({ studentId })),
           },
           images: {
             deleteMany: {},
@@ -297,11 +297,11 @@ export async function saveProjectAction(
           status: data.status,
           githubUrl,
           previewUrl,
-          creatorId: data.creatorId,
+          creatorStudentId: data.creatorId,
           categoryId: data.categoryId,
           publishedAt: data.status === "PUBLISHED" ? new Date() : null,
           members: {
-            create: memberIds.map((userId) => ({ userId })),
+            create: memberIds.map((studentId) => ({ studentId })),
           },
           images: {
             create: images.map((image) => ({
@@ -331,7 +331,7 @@ export async function saveProjectAction(
 
       if (error.code === "P2003") {
         return {
-          formError: "Kategori, creator, teknologi, atau anggota tim tidak valid.",
+          formError: "Kategori, pembuat, teknologi, atau anggota tim tidak valid.",
         };
       }
     }

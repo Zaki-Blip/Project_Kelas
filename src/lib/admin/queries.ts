@@ -12,7 +12,7 @@ import type {
   AdminProjectListItem,
   AdminTaxonomyOptions,
   AdminTechnologyRow,
-  AdminUserOption,
+  AdminStudentOption,
 } from "@/lib/admin/types";
 
 function buildProjectSearchWhere(q: string): Prisma.ProjectWhereInput {
@@ -24,8 +24,8 @@ function buildProjectSearchWhere(q: string): Prisma.ProjectWhereInput {
     OR: [
       { title: { contains: q } },
       { slug: { contains: q } },
+      { creatorStudent: { name: { contains: q } } },
       { creator: { fullName: { contains: q } } },
-      { creator: { username: { contains: q } } },
     ],
   };
 }
@@ -60,10 +60,15 @@ const getAdminProjectsCached = cache(
               name: true,
             },
           },
+          creatorStudent: {
+            select: {
+              name: true,
+              role: true,
+            },
+          },
           creator: {
             select: {
               fullName: true,
-              username: true,
             },
           },
         },
@@ -78,8 +83,11 @@ const getAdminProjectsCached = cache(
         slug: project.slug,
         status: project.status,
         categoryName: project.category.name,
-        creatorName: project.creator.fullName,
-        creatorUsername: project.creator.username,
+        creatorName:
+          project.creatorStudent?.name ??
+          project.creator?.fullName ??
+          "Tanpa pembuat",
+        creatorRole: project.creatorStudent?.role ?? "",
         updatedAt: project.updatedAt,
       })),
     };
@@ -104,14 +112,14 @@ export const getAdminProjectForEdit = cache(
         summary: true,
         description: true,
         categoryId: true,
-        creatorId: true,
+        creatorStudentId: true,
         githubUrl: true,
         previewUrl: true,
         status: true,
         thumbnailPath: true,
         members: {
           select: {
-            userId: true,
+            studentId: true,
           },
         },
         images: {
@@ -141,13 +149,15 @@ export const getAdminProjectForEdit = cache(
       summary: project.summary,
       description: project.description,
       categoryId: project.categoryId,
-      creatorId: project.creatorId,
+      creatorId: project.creatorStudentId ?? "",
       githubUrl: project.githubUrl ?? "",
       previewUrl: project.previewUrl ?? "",
       status: project.status,
       thumbnailPath: project.thumbnailPath ?? "",
       technologyIds: project.projectTechnologies.map((item) => item.technologyId),
-      memberIds: project.members.map((member) => member.userId),
+      memberIds: project.members
+        .map((member) => member.studentId)
+        .filter((id): id is string => Boolean(id)),
       images: project.images.map((image) => ({
         id: image.id,
         url: image.imagePath,
@@ -174,13 +184,14 @@ export const getAdminTaxonomies = cache(
   },
 );
 
-export const getAdminUsers = cache(async (): Promise<AdminUserOption[]> => {
-  return prisma.user.findMany({
-    orderBy: [{ fullName: "asc" }, { username: "asc" }],
+export const getAdminStudents = cache(async (): Promise<AdminStudentOption[]> => {
+  return prisma.studentProfile.findMany({
+    orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
     select: {
       id: true,
-      fullName: true,
-      username: true,
+      name: true,
+      role: true,
+      isVisible: true,
     },
   });
 });

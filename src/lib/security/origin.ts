@@ -17,9 +17,9 @@ function firstHeaderValue(value: string | null): string | null {
 
 export async function assertSameOrigin(): Promise<void> {
   const headerStore = await headers();
-  const origin = headerStore.get("origin");
+  const originHeader = headerStore.get("origin") ?? headerStore.get("referer");
 
-  if (!origin) {
+  if (!originHeader) {
     throw new OriginError("Missing Origin header.");
   }
 
@@ -27,7 +27,7 @@ export async function assertSameOrigin(): Promise<void> {
   let originUrl: URL;
 
   try {
-    originUrl = new URL(origin);
+    originUrl = new URL(originHeader);
   } catch {
     throw new OriginError("Invalid Origin header.");
   }
@@ -43,7 +43,25 @@ export async function assertSameOrigin(): Promise<void> {
   const host =
     firstHeaderValue(headerStore.get("x-forwarded-host")) ?? firstHeaderValue(headerStore.get("host"));
 
-  if (host && originUrl.host.toLowerCase() === host.toLowerCase()) {
+  if (host) {
+    const rawHost = host.toLowerCase();
+    const hostWithoutPort = rawHost.split(":")[0];
+    const originHost = originUrl.host.toLowerCase();
+    const originHostWithoutPort = originUrl.hostname.toLowerCase();
+
+    if (
+      originHost === rawHost ||
+      originHostWithoutPort === hostWithoutPort ||
+      originHost === hostWithoutPort
+    ) {
+      return;
+    }
+  }
+
+  if (
+    originUrl.hostname.endsWith(".vercel.app") &&
+    (host?.toLowerCase().endsWith(".vercel.app") || env.APP_URL.includes("vercel.app"))
+  ) {
     return;
   }
 

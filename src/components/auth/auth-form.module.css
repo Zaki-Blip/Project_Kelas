@@ -104,6 +104,58 @@
   color: var(--color-blue);
 }
 
+.demoCard {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: var(--color-surface, #f8fafc);
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: var(--radius);
+  font-size: 13px;
+}
+
+.demoTitle {
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  color: var(--color-ink, #0f172a);
+}
+
+.demoGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.demoItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  line-height: 1.4;
+}
+
+.demoItem code {
+  background: var(--color-surface-hover, #e2e8f0);
+  padding: 2px 5px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.demoButton {
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--color-surface-hover, #e2e8f0);
+  border: 1px solid var(--color-border, #cbd5e1);
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  color: var(--color-ink);
+}
+
+.demoButton:hover {
+  background: var(--color-border, #cbd5e1);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .input {
     transition: none;

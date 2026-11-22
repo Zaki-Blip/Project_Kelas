@@ -6,7 +6,6 @@ import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Button } from "@/components/ui/Button";
 import { requireUser } from "@/lib/auth/guards";
-import { getSession } from "@/lib/auth/session";
 import { cn } from "@/lib/cn";
 import { getProjectDetail } from "@/lib/projects/queries";
 import { getProjectPreviewHref } from "@/lib/projects/urls";
@@ -34,13 +33,7 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
     return { title: "Proyek tidak ditemukan" };
   }
 
-  const session = await getSession();
-
-  if (!session) {
-    return { title: "Detail Proyek" };
-  }
-
-  const project = await getProjectDetail(slug, session.user.role);
+  const project = await getProjectDetail(slug);
 
   if (!project) {
     return {
@@ -82,7 +75,7 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
         ? { publishedTime: project.publishedAt.toISOString() }
         : {}),
       modifiedTime: project.updatedAt.toISOString(),
-      authors: [project.creator.fullName],
+      authors: [project.creator.name],
       section: project.category.name,
       tags: project.technologies.map((technology) => technology.name),
       images: ogImages,
@@ -105,7 +98,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
     notFound();
   }
 
-  const project = await getProjectDetail(slug, session.user.role);
+  const project = await getProjectDetail(slug);
 
   if (!project) {
     notFound();
@@ -143,13 +136,13 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
         dateModified: project.updatedAt.toISOString(),
         author: {
           "@type": "Person",
-          name: project.creator.fullName,
-          alternateName: `@${project.creator.username}`,
+          name: project.creator.name,
+          ...(project.creator.role ? { jobTitle: project.creator.role } : {}),
         },
         contributor: project.members.map((member) => ({
           "@type": "Person",
-          name: member.fullName,
-          alternateName: `@${member.username}`,
+          name: member.name,
+          ...(member.role ? { jobTitle: member.role } : {}),
         })),
         genre: project.category.name,
         keywords: project.technologies.map((technology) => technology.name).join(", "),
@@ -235,8 +228,10 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
               <div className={styles.metaRow}>
                 <dt>Pembuat</dt>
                 <dd>
-                  {project.creator.fullName}{" "}
-                  <span className={styles.metaMuted}>@{project.creator.username}</span>
+                  {project.creator.name}
+                  {project.creator.role ? (
+                    <span className={styles.metaMuted}> · {project.creator.role}</span>
+                  ) : null}
                 </dd>
               </div>
 
@@ -320,9 +315,11 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
           {project.members.length > 0 ? (
             <ul className={styles.memberList}>
               {project.members.map((member) => (
-                <li key={member.username} className={styles.member}>
-                  <span className={styles.memberName}>{member.fullName}</span>
-                  <span className={styles.memberUsername}>@{member.username}</span>
+                <li key={member.id} className={styles.member}>
+                  <span className={styles.memberName}>{member.name}</span>
+                  {member.role ? (
+                    <span className={styles.memberUsername}>{member.role}</span>
+                  ) : null}
                 </li>
               ))}
             </ul>

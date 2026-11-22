@@ -5,13 +5,13 @@ import styles from "./ProjectGrid.module.css";
 
 type ProjectGridProps = {
   projects: ProjectCardData[];
-  isAuthenticated: boolean;
+  isAuthenticated?: boolean;
   priorityFirst?: boolean;
 };
 
 export function ProjectGrid({
   projects,
-  isAuthenticated,
+  isAuthenticated = false,
   priorityFirst = false,
 }: ProjectGridProps) {
   return (

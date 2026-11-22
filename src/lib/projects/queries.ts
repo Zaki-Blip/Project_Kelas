@@ -2,10 +2,44 @@ import "server-only";
 
 import { cache } from "react";
 
-import { ProjectStatus, type Prisma, type Role } from "@/generated/prisma/client";
+import { ProjectStatus, type Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
 import { GALLERY_PAGE_SIZE, LANDING_PROJECT_LIMIT } from "@/lib/projects/constants";
-import type { GalleryFilters, ProjectCardData, ProjectDetailData } from "@/lib/projects/types";
+import type {
+  GalleryFilters,
+  ProjectCardData,
+  ProjectDetailData,
+  ProjectPerson,
+} from "@/lib/projects/types";
+
+const personSelect = {
+  id: true,
+  name: true,
+  role: true,
+} as const;
+
+const legacyPersonSelect = {
+  id: true,
+  fullName: true,
+} as const;
+
+type StudentPerson = Prisma.StudentProfileGetPayload<{ select: typeof personSelect }>;
+type LegacyPerson = Prisma.UserGetPayload<{ select: typeof legacyPersonSelect }>;
+
+function toProjectPerson(
+  student: StudentPerson | null,
+  user: LegacyPerson | null,
+): ProjectPerson {
+  if (student) {
+    return student;
+  }
+
+  return {
+    id: user?.id ?? "tanpa-pembuat",
+    name: user?.fullName ?? "Tanpa pembuat",
+    role: null,
+  };
+}
 
 const projectCardSelect = {
   id: true,
@@ -19,11 +53,11 @@ const projectCardSelect = {
       slug: true,
     },
   },
+  creatorStudent: {
+    select: personSelect,
+  },
   creator: {
-    select: {
-      fullName: true,
-      username: true,
-    },
+    select: legacyPersonSelect,
   },
   projectTechnologies: {
     take: 2,
@@ -58,7 +92,7 @@ function toProjectCard(row: ProjectCardRow): ProjectCardData {
     summary: row.summary,
     thumbnailPath: row.thumbnailPath,
     category: row.category,
-    creator: row.creator,
+    creator: toProjectPerson(row.creatorStudent, row.creator),
     technologies: row.projectTechnologies.map((item) => item.technology),
     technologyCount: row._count.projectTechnologies,
   };
@@ -82,22 +116,22 @@ const projectDetailSelect = {
       slug: true,
     },
   },
+  creatorStudent: {
+    select: personSelect,
+  },
   creator: {
-    select: {
-      fullName: true,
-      username: true,
-    },
+    select: legacyPersonSelect,
   },
   members: {
     orderBy: {
       createdAt: "asc",
     },
     select: {
+      student: {
+        select: personSelect,
+      },
       user: {
-        select: {
-          fullName: true,
-          username: true,
-        },
+        select: legacyPersonSelect,
       },
     },
   },
@@ -142,19 +176,19 @@ function toProjectDetail(row: ProjectDetailRow): ProjectDetailData {
     publishedAt: row.publishedAt,
     updatedAt: row.updatedAt,
     category: row.category,
-    creator: row.creator,
-    members: row.members.map((member) => member.user),
+    creator: toProjectPerson(row.creatorStudent, row.creator),
+    members: row.members.map((member) => toProjectPerson(member.student, member.user)),
     images: row.images,
     technologies: row.projectTechnologies.map((item) => item.technology),
   };
 }
 
 export const getProjectDetail = cache(
-  async (slug: string, viewerRole: Role): Promise<ProjectDetailData | null> => {
+  async (slug: string): Promise<ProjectDetailData | null> => {
     const row = await prisma.project.findFirst({
       where: {
         slug,
-        ...(viewerRole === "ADMIN" ? {} : { status: ProjectStatus.PUBLISHED }),
+        status: ProjectStatus.PUBLISHED,
       },
       select: projectDetailSelect,
     });
@@ -207,8 +241,8 @@ const getGalleryProjectsCached = cache(
     if (q) {
       where.OR = [
         { title: { contains: q } },
+        { creatorStudent: { name: { contains: q } } },
         { creator: { fullName: { contains: q } } },
-        { creator: { username: { contains: q } } },
       ];
     }
 

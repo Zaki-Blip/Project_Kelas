@@ -193,13 +193,8 @@ export default async function ClassProfilePage() {
           <div className={styles.empty}>
             <h3 className={styles.emptyTitle}>Belum ada profil siswa.</h3>
             <p className={styles.emptyText}>
-              Profil siswa yang ditambahkan admin akan tampil di sini.
+              Profil siswa yang ditambahkan pengelola akan tampil di sini.
             </p>
-            {isAdmin ? (
-              <Button href="/admin/profil-kelas/siswa/new">
-                Tambah Profil Siswa
-              </Button>
-            ) : null}
           </div>
         )}
       </section>

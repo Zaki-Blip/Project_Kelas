@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { ProjectForm } from "@/components/admin/ProjectForm";
 import { safeAdminReturnPath } from "@/lib/admin/paths";
-import { getAdminTaxonomies, getAdminUsers } from "@/lib/admin/queries";
+import { getAdminStudents, getAdminTaxonomies } from "@/lib/admin/queries";
 import { requireAdmin } from "@/lib/auth/guards";
 import { cn } from "@/lib/cn";
 import styles from "../../admin.module.css";
@@ -26,9 +26,9 @@ export default async function NewProjectPage({
 
   const params = await searchParams;
   const returnTo = safeAdminReturnPath(firstParam(params.returnTo));
-  const [taxonomies, users] = await Promise.all([
+  const [taxonomies, students] = await Promise.all([
     getAdminTaxonomies(),
-    getAdminUsers(),
+    getAdminStudents(),
   ]);
 
   return (
@@ -47,7 +47,7 @@ export default async function NewProjectPage({
       <ProjectForm
         mode="create"
         taxonomies={taxonomies}
-        users={users}
+        students={students}
         returnTo={returnTo}
       />
     </section>

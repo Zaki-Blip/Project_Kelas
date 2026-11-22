@@ -30,8 +30,13 @@ export async function SiteHeader() {
   const [user, headerStore] = await Promise.all([getCurrentUser(), headers()]);
   const isAdmin = user?.role === "ADMIN";
   const pathname = (headerStore.get("x-pathname") ?? "/").split(/[?#]/)[0] ?? "/";
+
   const navItems: NavItem[] = [
-    ...publicNavItems,
+    {
+      href: "/",
+      label: "Beranda",
+      isActive: (path) => path === "/",
+    },
     ...(user
       ? [
           {
@@ -67,6 +72,11 @@ export async function SiteHeader() {
           },
         ]
       : []),
+    {
+      href: "/about",
+      label: "Tentang",
+      isActive: (path) => path === "/about",
+    },
   ];
 
   return (
@@ -99,6 +109,7 @@ export async function SiteHeader() {
             <>
               <span className={styles.userName} title={user.fullName}>
                 {user.fullName}
+                {isAdmin ? " (Admin)" : ""}
               </span>
               <LogoutButton variant="ghost" />
             </>
@@ -134,6 +145,7 @@ export async function SiteHeader() {
               <>
                 <p className={styles.mobileUser}>
                   Masuk sebagai <strong>{user.fullName}</strong>
+                  {isAdmin ? " (Admin)" : ""}
                 </p>
                 <div className={styles.mobileLogout}>
                   <LogoutButton fullWidth variant="outline" />

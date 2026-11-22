@@ -49,7 +49,7 @@ export function ProjectCard({ project, href, actionLabel, priority = false }: Pr
           <p className={styles.summary}>{project.summary}</p>
 
           <div className={styles.meta}>
-            <span className={styles.creator}>{project.creator.fullName}</span>
+            <span className={styles.creator}>{project.creator.name}</span>
             <span className={styles.technologies}>
               {visibleTechnologies.map((technology) => (
                 <span key={technology.slug} className={styles.technology}>

@@ -6,7 +6,6 @@ import { FullscreenButton } from "@/components/projects/FullscreenButton";
 import { LivePreviewFrame } from "@/components/projects/LivePreviewFrame";
 import { Button } from "@/components/ui/Button";
 import { requireUser } from "@/lib/auth/guards";
-import { getSession } from "@/lib/auth/session";
 import { cn } from "@/lib/cn";
 import { getProjectDetail } from "@/lib/projects/queries";
 import { getProjectHref } from "@/lib/projects/urls";
@@ -29,16 +28,7 @@ export async function generateMetadata({ params }: PreviewPageProps): Promise<Me
     };
   }
 
-  const session = await getSession();
-
-  if (!session) {
-    return {
-      title: "Live Preview",
-      robots: { index: false, follow: false },
-    };
-  }
-
-  const project = await getProjectDetail(slug, session.user.role);
+  const project = await getProjectDetail(slug);
 
   if (!project) {
     return {
@@ -62,16 +52,14 @@ export async function generateMetadata({ params }: PreviewPageProps): Promise<Me
 
 export default async function ProjectPreviewPage({ params }: PreviewPageProps) {
   const { slug: rawSlug } = await params;
-  const session = await requireUser(
-    `/projects/${encodeURIComponent(rawSlug)}/preview`,
-  );
+  await requireUser(`/projects/${encodeURIComponent(rawSlug)}/preview`);
   const slug = parseProjectSlug(rawSlug);
 
   if (!slug) {
     notFound();
   }
 
-  const project = await getProjectDetail(slug, session.user.role);
+  const project = await getProjectDetail(slug);
 
   if (!project) {
     notFound();

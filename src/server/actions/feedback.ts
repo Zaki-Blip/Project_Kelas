@@ -2,7 +2,6 @@
 
 import { redirect } from "next/navigation";
 
-import { getCurrentUser } from "@/lib/auth/session";
 import { env } from "@/lib/env";
 import { getFormspreeEndpoint } from "@/lib/feedback/formspree";
 import { assertSameOrigin } from "@/lib/security/origin";
@@ -26,20 +25,10 @@ function getFormString(formData: FormData, key: string): string {
   return typeof value === "string" ? value : "";
 }
 
-function sanitizeSubjectPart(value: string): string {
-  return value.replace(/[\r\n]+/g, " ").trim().slice(0, 120);
-}
-
 export async function submitFeedbackAction(
   _previousState: FeedbackActionState | undefined,
   formData: FormData,
 ): Promise<FeedbackActionState> {
-  const user = await getCurrentUser();
-
-  if (!user) {
-    return { formError: "Kamu harus masuk untuk mengirim tanggapan." };
-  }
-
   try {
     await assertSameOrigin();
   } catch {
@@ -71,7 +60,6 @@ export async function submitFeedbackAction(
   }
 
   const categoryLabel = feedbackCategoryLabels[parsed.data.category];
-  const safeName = sanitizeSubjectPart(user.fullName);
 
   try {
     const response = await fetch(endpoint, {
@@ -81,14 +69,12 @@ export async function submitFeedbackAction(
         Accept: "application/json",
       },
       body: JSON.stringify({
-        name: user.fullName,
-        email: user.email,
-        username: user.username,
+        name: "Pengunjung KaryaKelas",
         category: categoryLabel,
         message: parsed.data.message,
         source: "Beranda KaryaKelas",
         submittedAt: new Date().toISOString(),
-        _subject: `[KaryaKelas] ${categoryLabel} dari ${safeName}`,
+        _subject: `[KaryaKelas] ${categoryLabel} dari pengunjung`,
       }),
       signal: AbortSignal.timeout(10000),
     });

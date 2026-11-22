@@ -12,8 +12,8 @@ import { Button } from "@/components/ui/Button";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import type {
   AdminProjectEditData,
+  AdminStudentOption,
   AdminTaxonomyOptions,
-  AdminUserOption,
 } from "@/lib/admin/types";
 import { cn } from "@/lib/cn";
 import { slugify } from "@/lib/slug";
@@ -24,7 +24,7 @@ type ProjectFormProps = {
   mode: "create" | "edit";
   project?: AdminProjectEditData;
   taxonomies: AdminTaxonomyOptions;
-  users: AdminUserOption[];
+  students: AdminStudentOption[];
   returnTo: string;
 };
 
@@ -83,7 +83,7 @@ export function ProjectForm({
   mode,
   project,
   taxonomies,
-  users,
+  students,
   returnTo,
 }: ProjectFormProps) {
   const [state, formAction, pending] = useActionState(saveProjectAction, undefined);
@@ -122,7 +122,7 @@ export function ProjectForm({
     ),
   );
 
-  const memberOptions = users.filter((user) => user.id !== creatorId);
+  const memberOptions = students.filter((student) => student.id !== creatorId);
 
   useEffect(() => {
     if (state?.formError || state?.fieldErrors) {
@@ -143,11 +143,11 @@ export function ProjectForm({
     setMemberIds((current) => current.filter((id) => id !== value));
   }
 
-  function toggleMember(userId: string) {
+  function toggleMember(studentId: string) {
     setMemberIds((current) =>
-      current.includes(userId)
-        ? current.filter((id) => id !== userId)
-        : [...current, userId],
+      current.includes(studentId)
+        ? current.filter((id) => id !== studentId)
+        : [...current, studentId],
     );
   }
 
@@ -395,8 +395,8 @@ export function ProjectForm({
         <div className={styles.grid}>
           <Field
             id="project-creator"
-            label="Creator"
-            hint="User yang menjadi pembuat utama project."
+            label="Pembuat"
+            hint="Pilih nama dari anggota profil kelas."
             error={errors?.creatorId}
           >
             <select
@@ -408,10 +408,12 @@ export function ProjectForm({
               required
               {...fieldA11y("project-creator", true, errors?.creatorId)}
             >
-              <option value="">Pilih creator</option>
-              {users.map((user) => (
-                <option key={user.id} value={user.id}>
-                  {user.fullName} (@{user.username})
+              <option value="">Pilih pembuat</option>
+              {students.map((student) => (
+                <option key={student.id} value={student.id}>
+                  {student.name}
+                  {student.role ? ` — ${student.role}` : ""}
+                  {student.isVisible ? "" : " (disembunyikan)"}
                 </option>
               ))}
             </select>
@@ -425,18 +427,21 @@ export function ProjectForm({
             <legend className={styles.label}>Anggota tim</legend>
             {memberOptions.length > 0 ? (
               <div className={styles.checkboxGrid}>
-                {memberOptions.map((user) => (
-                  <label key={user.id} className={styles.checkboxLabel}>
+                {memberOptions.map((student) => (
+                  <label key={student.id} className={styles.checkboxLabel}>
                     <input
                       type="checkbox"
                       name="memberIds"
-                      value={user.id}
-                      checked={memberIds.includes(user.id)}
-                      onChange={() => toggleMember(user.id)}
+                      value={student.id}
+                      checked={memberIds.includes(student.id)}
+                      onChange={() => toggleMember(student.id)}
                     />
                     <span>
-                      <strong>{user.fullName}</strong>
-                      <small>@{user.username}</small>
+                      <strong>{student.name}</strong>
+                      <small>
+                        {student.role ?? "Anggota"}
+                        {student.isVisible ? "" : " · disembunyikan"}
+                      </small>
                     </span>
                   </label>
                 ))}
@@ -445,7 +450,8 @@ export function ProjectForm({
               <p className={styles.hint}>Belum ada anggota lain yang bisa dipilih.</p>
             )}
             <p id="project-members-hint" className={styles.hint}>
-              Creator tidak perlu dipilih lagi di sini.
+              Pembuat tidak perlu dipilih lagi di sini. Daftar ini diambil dari
+              profil kelas.
             </p>
             {errors?.memberIds?.[0] ? (
               <p className={styles.error} role="alert">
