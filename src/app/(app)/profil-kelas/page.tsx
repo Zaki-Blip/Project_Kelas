@@ -176,8 +176,7 @@ export default async function ClassProfilePage() {
               Wajah di balik karya
             </h2>
             <p className={styles.sectionText}>
-              Klik foto atau kartu siswa untuk langsung membuka detail profil,
-              lengkap dengan bio dan tautan sosialnya.
+              Klik foto siswa untuk melihat bio dan tautan sosial.
             </p>
           </div>
           <span className={styles.countBadge}>{students.length} profil</span>

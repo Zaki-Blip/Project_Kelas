@@ -72,8 +72,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
           <span className={styles.count}>{result.total} karya</span>
         </div>
         <p className={styles.text}>
-          Jelajahi proyek yang dibuat di kelas. Cari berdasarkan judul atau pembuat, lalu
-          persempit dengan kategori dan teknologi.
+          Jelajahi proyek kelas. Cari berdasarkan judul atau pembuat, lalu filter kategori
+          dan teknologi.
         </p>
       </div>
 

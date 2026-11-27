@@ -46,8 +46,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
           <p className={styles.eyebrow}>Pengelola</p>
           <h1 className={styles.title}>Kelola Project</h1>
           <p className={styles.text}>
-            Tambah, ubah, terbitkan, atau simpan project sebagai draf. Perubahan
-            langsung terlihat di galeri setelah project diterbitkan.
+            Tambah, ubah, terbitkan, atau simpan project sebagai draf.
           </p>
         </div>
         <Button href={buildAdminProjectFormHref("/admin/projects/new", filters)}>

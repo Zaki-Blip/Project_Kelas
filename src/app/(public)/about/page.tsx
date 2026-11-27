@@ -71,9 +71,8 @@ export default async function AboutPage() {
         <p className={styles.eyebrow}>Tentang KaryaKelas</p>
         <h1 className={styles.title}>Ruang untuk karya yang dibuat di kelas.</h1>
         <p className={styles.lead}>
-          KaryaKelas adalah katalog proyek siswa yang membuat hasil kerja kelas lebih mudah
-          ditemukan, dipahami, dan dicoba. Fokusnya sederhana: tampilkan karya dengan jelas,
-          sediakan pencarian yang cepat, dan beri jalan langsung ke versi langsungnya.
+          KaryaKelas adalah katalog proyek siswa. Tujuannya sederhana: tampilkan karya
+          dengan jelas, mudahkan pencarian, dan sediakan pratinjau langsung.
         </p>
         <div className={styles.actions}>
           <Button href="/dashboard" size="lg">
@@ -112,8 +111,7 @@ export default async function AboutPage() {
             <h2 className={styles.adminTitle}>Satu tempat untuk merapikan katalog.</h2>
             <p className={styles.adminText}>
               Pengelola dapat menambah proyek, mengatur pembuat dan anggota, mengunggah gambar,
-              serta memilih status draf atau terbit. Semua perubahan dilakukan dari halaman
-              pengelola yang terpisah dari galeri pengguna.
+              serta memilih status draf atau terbit.
             </p>
           </div>
           <div className={styles.adminList}>

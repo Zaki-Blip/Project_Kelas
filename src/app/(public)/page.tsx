@@ -191,8 +191,8 @@ export default async function HomePage({
               <span className={styles.highlight}>dari kelas kami.</span>
             </h1>
             <p className={styles.lead}>
-              Satu tempat untuk melihat, mencari, dan mencoba proyek hasil karya siswa.
-              Setiap karya punya cerita, tim, dan teknologi yang bisa dijelajahi.
+              Lihat, cari, dan coba proyek karya siswa. Setiap karya punya
+              cerita, tim, dan teknologi.
             </p>
             <div className={styles.actions}>
               <Button href="/dashboard" size="lg">
@@ -203,8 +203,8 @@ export default async function HomePage({
               </Button>
             </div>
             <p className={styles.note}>
-              Galeri lengkap, detail proyek, dan pratinjau langsung siap
-              dijelajahi tanpa perlu masuk.
+              Galeri, detail proyek, dan pratinjau langsung terbuka tanpa
+              perlu masuk.
             </p>
           </div>
 
@@ -283,8 +283,8 @@ export default async function HomePage({
               Buka galeri dan lihat karya kelas.
             </h2>
             <p className={styles.ctaText}>
-              Lihat detail proyek, kenali tim di baliknya, dan coba pratinjau
-              langsung tanpa perlu membuat akun.
+              Lihat detail proyek, kenali timnya, dan coba pratinjau langsung
+              tanpa akun.
             </p>
           </div>
           <div className={styles.ctaActions}>
