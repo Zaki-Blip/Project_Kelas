@@ -6,6 +6,8 @@ import { redirect } from "next/navigation";
 import { Prisma } from "@/generated/prisma/client";
 import { safeAdminReturnPath, withAdminNotice } from "@/lib/admin/paths";
 import { getAdminSession } from "@/lib/auth/guards";
+import { revalidatePublicTags } from "@/lib/cache/revalidate";
+import { PROFILES_TAG, PROJECTS_TAG } from "@/lib/cache/tags";
 import { prisma } from "@/lib/db";
 import { assertSameOrigin } from "@/lib/security/origin";
 import { deleteBlobsBestEffort } from "@/lib/storage/blob";
@@ -29,6 +31,7 @@ function getFormString(formData: FormData, key: string): string {
 }
 
 function revalidateProfilePaths(): void {
+  revalidatePublicTags([PROFILES_TAG, PROJECTS_TAG]);
   revalidatePath("/profil-kelas");
   revalidatePath("/admin/profil-kelas");
 }

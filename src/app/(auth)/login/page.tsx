@@ -7,7 +7,7 @@ import { safeNextPath } from "@/lib/security/urls";
 import styles from "../auth-card.module.css";
 
 export const metadata: Metadata = {
-  title: "Masuk",
+  title: "Masuk Admin",
   alternates: {
     canonical: "/login",
   },
@@ -28,23 +28,22 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
   const nextPath = safeNextPath(firstParam(params.next));
   const currentUser = await getCurrentUser();
 
-  if (currentUser) {
+  if (currentUser?.role === "ADMIN") {
     redirect(nextPath);
   }
 
   const notice =
-    firstParam(params.registered) === "1"
-      ? "Akun berhasil dibuat. Silakan masuk."
-      : firstParam(params.expired) === "1"
-        ? "Sesi berakhir. Silakan masuk lagi."
-        : undefined;
+    firstParam(params.expired) === "1"
+      ? "Sesi berakhir. Silakan masuk lagi."
+      : undefined;
 
   return (
     <section className={styles.card}>
-      <p className={styles.eyebrow}>Akun</p>
-      <h1 className={styles.title}>Masuk</h1>
+      <p className={styles.eyebrow}>Admin</p>
+      <h1 className={styles.title}>Masuk Admin</h1>
       <p className={styles.text}>
-        Gunakan akun yang sudah terdaftar untuk membuka galeri karya dan pratinjau proyek.
+        Halaman ini khusus pengelola KaryaKelas. Pengunjung tidak perlu masuk
+        untuk melihat galeri, profil kelas, dan detail proyek.
       </p>
       <LoginForm nextPath={nextPath} notice={notice} />
     </section>

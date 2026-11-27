@@ -2,18 +2,20 @@ import "server-only";
 
 import { z } from "zod";
 
-const defaultAuthSecret =
-  "karyakelas-secret-auth-key-production-fallback-minimum-32-chars";
+import { resolveSiteUrl } from "@/lib/site-url";
 
-function resolveAppUrl(): string {
-  if (process.env.APP_URL) {
-    return process.env.APP_URL;
-  }
-  if (process.env.VERCEL_URL) {
-    return `https://${process.env.VERCEL_URL}`;
-  }
-  return "http://localhost:3000";
-}
+// Development-only fallback so `npm run dev` works without extra setup. In
+// production a real AUTH_SECRET is required; a shared fallback would let anyone
+// forge session and rate-limit HMACs.
+const defaultAuthSecret =
+  "karyakelas-secret-auth-key-development-fallback-minimum-32-chars";
+
+const authSecret =
+  process.env.AUTH_SECRET && process.env.AUTH_SECRET.length >= 32
+    ? process.env.AUTH_SECRET
+    : process.env.NODE_ENV === "production"
+      ? undefined
+      : defaultAuthSecret;
 
 const envSchema = z.object({
   DATABASE_URL: z.string().min(1, "DATABASE_URL is required."),
@@ -41,11 +43,8 @@ const envSchema = z.object({
 
 const parsed = envSchema.safeParse({
   DATABASE_URL: process.env.DATABASE_URL,
-  APP_URL: resolveAppUrl(),
-  AUTH_SECRET:
-    process.env.AUTH_SECRET && process.env.AUTH_SECRET.length >= 32
-      ? process.env.AUTH_SECRET
-      : defaultAuthSecret,
+  APP_URL: resolveSiteUrl().toString(),
+  AUTH_SECRET: authSecret,
   BLOB_READ_WRITE_TOKEN: process.env.BLOB_READ_WRITE_TOKEN,
   FORMSPREE_ENDPOINT: process.env.FORMSPREE_ENDPOINT,
   PREVIEW_ALLOWED_HOSTS: process.env.PREVIEW_ALLOWED_HOSTS,

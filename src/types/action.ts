@@ -1,8 +1,5 @@
 export type AuthFormValues = {
   identifier?: string;
-  fullName?: string;
-  username?: string;
-  email?: string;
 };
 
 export type AuthActionState = {

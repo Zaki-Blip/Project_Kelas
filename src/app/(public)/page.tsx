@@ -8,10 +8,8 @@ import { ProjectGridSkeleton } from "@/components/projects/ProjectGridSkeleton";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Button } from "@/components/ui/Button";
 import { LoadingStatus } from "@/components/ui/LoadingStatus";
-import { getCurrentUser } from "@/lib/auth/session";
 import { cn } from "@/lib/cn";
 import { getLandingProjects } from "@/lib/projects/queries";
-import { getLoginNextHref } from "@/lib/projects/urls";
 import {
   absoluteUrl,
   DEFAULT_OG_IMAGE,
@@ -77,24 +75,21 @@ const features = [
   },
 ];
 
-function LatestProjectsHeading({ isAuthenticated }: { isAuthenticated: boolean }) {
+function LatestProjectsHeading() {
   return (
     <div className={styles.latestHead}>
       <div>
         <p className={styles.eyebrow}>Dari kelas</p>
         <h2 className={styles.latestTitle}>Karya terbaru</h2>
       </div>
-      <Link
-        href={isAuthenticated ? "/dashboard" : getLoginNextHref("/dashboard")}
-        className={styles.latestLink}
-      >
+      <Link href="/dashboard" className={styles.latestLink}>
         Lihat semua <span aria-hidden="true">→</span>
       </Link>
     </div>
   );
 }
 
-async function LatestProjects({ isAuthenticated }: { isAuthenticated: boolean }) {
+async function LatestProjects() {
   const projects = await getLandingProjects();
   const collectionJsonLd = {
     "@context": "https://schema.org",
@@ -119,9 +114,9 @@ async function LatestProjects({ isAuthenticated }: { isAuthenticated: boolean })
       <JsonLd data={collectionJsonLd} />
       <section id="karya-terbaru" className={styles.latest}>
         <div className="container">
-          <LatestProjectsHeading isAuthenticated={isAuthenticated} />
+          <LatestProjectsHeading />
           {projects.length > 0 ? (
-            <ProjectGrid projects={projects} isAuthenticated={isAuthenticated} />
+            <ProjectGrid projects={projects} />
           ) : (
             <p className={styles.latestEmpty}>Belum ada karya yang dipublikasikan.</p>
           )}
@@ -131,11 +126,11 @@ async function LatestProjects({ isAuthenticated }: { isAuthenticated: boolean })
   );
 }
 
-function LatestProjectsFallback({ isAuthenticated }: { isAuthenticated: boolean }) {
+function LatestProjectsFallback() {
   return (
     <section className={styles.latest} aria-busy="true">
       <div className="container">
-        <LatestProjectsHeading isAuthenticated={isAuthenticated} />
+        <LatestProjectsHeading />
         <LoadingStatus label="Memuat karya terbaru…" />
         <ProjectGridSkeleton count={6} />
       </div>
@@ -148,7 +143,7 @@ export default async function HomePage({
 }: {
   searchParams: HomeSearchParams;
 }) {
-  const [user, params] = await Promise.all([getCurrentUser(), searchParams]);
+  const params = await searchParams;
   const feedbackSuccess = firstParam(params.feedback) === "success";
   const siteJsonLd = {
     "@context": "https://schema.org",
@@ -200,17 +195,16 @@ export default async function HomePage({
               Setiap karya punya cerita, tim, dan teknologi yang bisa dijelajahi.
             </p>
             <div className={styles.actions}>
-              <Button href={user ? "/dashboard" : "/login"} size="lg">
-                {user ? "Buka Galeri" : "Masuk ke Galeri"}
+              <Button href="/dashboard" size="lg">
+                Buka Galeri
               </Button>
               <Button href="/about" variant="secondary" size="lg">
                 Tentang KaryaKelas
               </Button>
             </div>
             <p className={styles.note}>
-              {user
-                ? "Galeri lengkap, detail proyek, dan pratinjau langsung siap dijelajahi."
-                : "Galeri lengkap, detail proyek, dan pratinjau langsung tersedia setelah masuk."}
+              Galeri lengkap, detail proyek, dan pratinjau langsung siap
+              dijelajahi tanpa perlu masuk.
             </p>
           </div>
 
@@ -257,8 +251,8 @@ export default async function HomePage({
         </div>
       </section>
 
-      <Suspense fallback={<LatestProjectsFallback isAuthenticated={Boolean(user)} />}>
-        <LatestProjects isAuthenticated={Boolean(user)} />
+      <Suspense fallback={<LatestProjectsFallback />}>
+        <LatestProjects />
       </Suspense>
 
       <section className={styles.purpose}>
@@ -279,41 +273,27 @@ export default async function HomePage({
         </div>
       </section>
 
-      <FeedbackSection user={user} showSuccess={feedbackSuccess} />
+      <FeedbackSection showSuccess={feedbackSuccess} />
 
       <section className={styles.ctaSection}>
         <div className={cn("container", styles.ctaCard)}>
           <div>
-            <p className={styles.eyebrow}>{user ? "Lanjutkan menjelajah" : "Siap menjelajah?"}</p>
+            <p className={styles.eyebrow}>Siap menjelajah?</p>
             <h2 className={styles.ctaTitle}>
-              {user ? "Buka galeri dan lihat karya kelas." : "Masuk dan temukan karya kelas."}
+              Buka galeri dan lihat karya kelas.
             </h2>
             <p className={styles.ctaText}>
-              {user
-                ? "Lanjutkan dari galeri untuk melihat detail proyek dan mencoba pratinjau langsung."
-                : "Buat akun untuk membuka galeri lengkap dan mencoba pratinjau langsung proyek."}
+              Lihat detail proyek, kenali tim di baliknya, dan coba pratinjau
+              langsung tanpa perlu membuat akun.
             </p>
           </div>
           <div className={styles.ctaActions}>
-            {user ? (
-              <>
-                <Button href="/dashboard" size="lg">
-                  Buka Galeri
-                </Button>
-                <Button href="/about" variant="outline" size="lg">
-                  Tentang
-                </Button>
-              </>
-            ) : (
-              <>
-                <Button href="/register" size="lg">
-                  Daftar
-                </Button>
-                <Button href="/login" variant="outline" size="lg">
-                  Masuk
-                </Button>
-              </>
-            )}
+            <Button href="/dashboard" size="lg">
+              Buka Galeri
+            </Button>
+            <Button href="/about" variant="outline" size="lg">
+              Tentang
+            </Button>
           </div>
         </div>
       </section>

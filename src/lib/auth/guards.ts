@@ -6,28 +6,22 @@ import type { AuthSession } from "@/lib/auth/session";
 import { hasSessionCookie } from "@/lib/auth/cookies";
 import { getSession } from "@/lib/auth/session";
 
-function redirectToLogin(nextPath: string, expired: boolean): never {
-  const params = new URLSearchParams({ next: nextPath });
-
-  if (expired) {
-    params.set("expired", "1");
-  }
-
-  redirect(`/login?${params.toString()}`);
-}
-
-export async function requireUser(nextPath = "/dashboard"): Promise<AuthSession> {
+/**
+ * Admin-only page guard. Public visitors never reach this; they are redirected
+ * to the hidden admin login page.
+ */
+export async function requireAdmin(nextPath = "/admin"): Promise<AuthSession> {
   const session = await getSession();
 
   if (!session) {
-    redirectToLogin(nextPath, await hasSessionCookie());
+    const params = new URLSearchParams({ next: nextPath });
+
+    if (await hasSessionCookie()) {
+      params.set("expired", "1");
+    }
+
+    redirect(`/login?${params.toString()}`);
   }
-
-  return session;
-}
-
-export async function requireAdmin(nextPath = "/admin"): Promise<AuthSession> {
-  const session = await requireUser(nextPath);
 
   if (session.user.role !== "ADMIN") {
     redirect("/dashboard?notice=forbidden");

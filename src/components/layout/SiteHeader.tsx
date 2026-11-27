@@ -2,7 +2,6 @@ import Link from "next/link";
 import { headers } from "next/headers";
 
 import { LogoutButton } from "@/components/auth/LogoutButton";
-import { Button } from "@/components/ui/Button";
 import { getCurrentUser } from "@/lib/auth/session";
 import { cn } from "@/lib/cn";
 import styles from "./SiteHeader.module.css";
@@ -12,19 +11,6 @@ type NavItem = {
   label: string;
   isActive: (pathname: string) => boolean;
 };
-
-const publicNavItems: NavItem[] = [
-  {
-    href: "/",
-    label: "Beranda",
-    isActive: (pathname) => pathname === "/",
-  },
-  {
-    href: "/about",
-    label: "Tentang",
-    isActive: (pathname) => pathname === "/about",
-  },
-];
 
 export async function SiteHeader() {
   const [user, headerStore] = await Promise.all([getCurrentUser(), headers()]);
@@ -37,31 +23,27 @@ export async function SiteHeader() {
       label: "Beranda",
       isActive: (path) => path === "/",
     },
-    ...(user
-      ? [
-          {
-            href: "/dashboard",
-            label: "Galeri",
-            isActive: (path: string) =>
-              path === "/dashboard" ||
-              path.startsWith("/dashboard/") ||
-              path === "/projects" ||
-              path.startsWith("/projects/"),
-          },
-          {
-            href: "/profil-kelas",
-            label: "Profil Kelas",
-            isActive: (path: string) =>
-              path === "/profil-kelas" || path.startsWith("/profil-kelas/"),
-          },
-          {
-            href: "/laporan-pkl",
-            label: "Laporan PKL",
-            isActive: (path: string) =>
-              path === "/laporan-pkl" || path.startsWith("/laporan-pkl/"),
-          },
-        ]
-      : []),
+    {
+      href: "/dashboard",
+      label: "Galeri",
+      isActive: (path) =>
+        path === "/dashboard" ||
+        path.startsWith("/dashboard/") ||
+        path === "/projects" ||
+        path.startsWith("/projects/"),
+    },
+    {
+      href: "/profil-kelas",
+      label: "Profil Kelas",
+      isActive: (path) =>
+        path === "/profil-kelas" || path.startsWith("/profil-kelas/"),
+    },
+    {
+      href: "/laporan-pkl",
+      label: "Laporan PKL",
+      isActive: (path) =>
+        path === "/laporan-pkl" || path.startsWith("/laporan-pkl/"),
+    },
     ...(isAdmin
       ? [
           {
@@ -105,22 +87,14 @@ export async function SiteHeader() {
         </nav>
 
         <div className={styles.desktopActions}>
-          {user ? (
+          {user?.role === "ADMIN" ? (
             <>
               <span className={styles.userName} title={user.fullName}>
-                {user.fullName}
-                {isAdmin ? " (Admin)" : ""}
+                {user.fullName} (Admin)
               </span>
               <LogoutButton variant="ghost" />
             </>
-          ) : (
-            <>
-              <Link href="/login" className={styles.loginLink}>
-                Masuk
-              </Link>
-              <Button href="/register">Daftar</Button>
-            </>
-          )}
+          ) : null}
         </div>
 
         <details className={styles.mobileMenu} suppressHydrationWarning>
@@ -141,26 +115,16 @@ export async function SiteHeader() {
               );
             })}
 
-            {user ? (
+            {user?.role === "ADMIN" ? (
               <>
                 <p className={styles.mobileUser}>
-                  Masuk sebagai <strong>{user.fullName}</strong>
-                  {isAdmin ? " (Admin)" : ""}
+                  Masuk sebagai <strong>{user.fullName}</strong> (Admin)
                 </p>
                 <div className={styles.mobileLogout}>
                   <LogoutButton fullWidth variant="outline" />
                 </div>
               </>
-            ) : (
-              <>
-                <Link href="/login" className={styles.mobileNavLink}>
-                  Masuk
-                </Link>
-                <Link href="/register" className={styles.mobileRegister}>
-                  Daftar
-                </Link>
-              </>
-            )}
+            ) : null}
           </nav>
         </details>
       </div>

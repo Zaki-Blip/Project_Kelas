@@ -10,13 +10,9 @@ export default function robots(): MetadataRoute.Robots {
       disallow: [
         "/admin",
         "/api",
-        "/dashboard",
         "/laporan-pkl",
         "/login",
         "/offline.html",
-        "/profil-kelas",
-        "/projects",
-        "/register",
       ],
     },
     sitemap: `${SITE_URL.toString().replace(/\/$/, "")}/sitemap.xml`,

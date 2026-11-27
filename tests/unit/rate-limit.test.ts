@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { countMock, createManyMock, createMock, deleteManyMock } = vi.hoisted(
   () => ({
@@ -24,9 +24,7 @@ import { hmac } from "@/lib/auth/request";
 import {
   clearLoginFailures,
   isLoginRateLimited,
-  isRegisterRateLimited,
   recordLoginFailure,
-  recordRegisterAttempt,
 } from "@/lib/auth/rate-limit";
 
 const IDENTIFIER = "budi";
@@ -38,6 +36,12 @@ beforeEach(() => {
   createMock.mockReset();
   deleteManyMock.mockReset();
   deleteManyMock.mockResolvedValue({ count: 0 });
+  // Make the opportunistic cleanup deterministic in tests.
+  vi.spyOn(Math, "random").mockReturnValue(0);
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 describe("isLoginRateLimited", () => {
@@ -125,36 +129,3 @@ describe("clearLoginFailures", () => {
   });
 });
 
-describe("register rate limiting", () => {
-  it("allows four attempts per IP", async () => {
-    countMock.mockResolvedValueOnce(4);
-
-    await expect(isRegisterRateLimited(IP)).resolves.toBe(false);
-    expect(countMock).toHaveBeenCalledWith({
-      where: {
-        action: "REGISTER",
-        keyHash: hmac(`register:ip:${IP}`),
-        createdAt: { gte: expect.any(Date) },
-      },
-    });
-  });
-
-  it("blocks at five attempts per IP", async () => {
-    countMock.mockResolvedValueOnce(5);
-
-    await expect(isRegisterRateLimited(IP)).resolves.toBe(true);
-  });
-
-  it("records a register attempt under the IP key", async () => {
-    createMock.mockResolvedValue({});
-
-    await recordRegisterAttempt(IP);
-
-    expect(createMock).toHaveBeenCalledWith({
-      data: {
-        action: "REGISTER",
-        keyHash: hmac(`register:ip:${IP}`),
-      },
-    });
-  });
-});

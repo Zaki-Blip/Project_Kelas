@@ -1,8 +1,10 @@
 import "server-only";
 
+import { unstable_cache } from "next/cache";
 import { cache } from "react";
 
 import { ProjectStatus, type Prisma } from "@/generated/prisma/client";
+import { PROJECTS_TAG, TAXONOMIES_TAG } from "@/lib/cache/tags";
 import { prisma } from "@/lib/db";
 import { GALLERY_PAGE_SIZE, LANDING_PROJECT_LIMIT } from "@/lib/projects/constants";
 import type {
@@ -183,21 +185,58 @@ function toProjectDetail(row: ProjectDetailRow): ProjectDetailData {
   };
 }
 
-export const getProjectDetail = cache(
-  async (slug: string): Promise<ProjectDetailData | null> => {
-    const row = await prisma.project.findFirst({
-      where: {
-        slug,
-        status: ProjectStatus.PUBLISHED,
-      },
+// `unstable_cache` persists values with JSON, so Date fields are stored as ISO
+// strings and revived after reading from the cache.
+type SerializedProjectDetail = Omit<
+  ProjectDetailData,
+  "publishedAt" | "updatedAt"
+> & {
+  publishedAt: string | null;
+  updatedAt: string;
+};
+
+function serializeProjectDetail(detail: ProjectDetailData): SerializedProjectDetail {
+  return {
+    ...detail,
+    publishedAt: detail.publishedAt ? detail.publishedAt.toISOString() : null,
+    updatedAt: detail.updatedAt.toISOString(),
+  };
+}
+
+function reviveProjectDetail(detail: SerializedProjectDetail): ProjectDetailData {
+  return {
+    ...detail,
+    publishedAt: detail.publishedAt ? new Date(detail.publishedAt) : null,
+    updatedAt: new Date(detail.updatedAt),
+  };
+}
+
+const getProjectDetailCached = unstable_cache(
+  async (slug: string): Promise<SerializedProjectDetail | null> => {
+    const row = await prisma.project.findUnique({
+      where: { slug },
       select: projectDetailSelect,
     });
 
-    return row ? toProjectDetail(row) : null;
+    if (!row || row.status !== ProjectStatus.PUBLISHED) {
+      return null;
+    }
+
+    return serializeProjectDetail(toProjectDetail(row));
+  },
+  ["project-detail"],
+  { tags: [PROJECTS_TAG], revalidate: 300 },
+);
+
+export const getProjectDetail = cache(
+  async (slug: string): Promise<ProjectDetailData | null> => {
+    const cached = await getProjectDetailCached(slug);
+
+    return cached ? reviveProjectDetail(cached) : null;
   },
 );
 
-export const getLandingProjects = cache(
+const getLandingProjectsCached = unstable_cache(
   async (): Promise<ProjectCardData[]> => {
     const rows = await prisma.project.findMany({
       where: {
@@ -210,64 +249,88 @@ export const getLandingProjects = cache(
 
     return rows.map(toProjectCard);
   },
+  ["landing-projects"],
+  { tags: [PROJECTS_TAG], revalidate: 300 },
 );
 
-// Primitive arguments keep the React cache key stable across equivalent filter objects.
-const getGalleryProjectsCached = cache(
-  async (
+export const getLandingProjects = cache(
+  (): Promise<ProjectCardData[]> => getLandingProjectsCached(),
+);
+
+async function queryGalleryProjects(
+  q: string,
+  category: string | undefined,
+  tech: string | undefined,
+  page: number,
+): Promise<{ items: ProjectCardData[]; total: number }> {
+  const where: Prisma.ProjectWhereInput = {
+    status: ProjectStatus.PUBLISHED,
+  };
+
+  if (category) {
+    where.category = { slug: category };
+  }
+
+  if (tech) {
+    where.projectTechnologies = {
+      some: {
+        technology: {
+          slug: tech,
+        },
+      },
+    };
+  }
+
+  if (q) {
+    where.OR = [
+      { title: { contains: q } },
+      { creatorStudent: { name: { contains: q } } },
+      { creator: { fullName: { contains: q } } },
+    ];
+  }
+
+  const [total, rows] = await prisma.$transaction([
+    prisma.project.count({ where }),
+    prisma.project.findMany({
+      where,
+      orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
+      skip: (page - 1) * GALLERY_PAGE_SIZE,
+      take: GALLERY_PAGE_SIZE,
+      select: projectCardSelect,
+    }),
+  ]);
+
+  return {
+    items: rows.map(toProjectCard),
+    total,
+  };
+}
+
+// Only filter-only listings are persisted. Free-text searches are unbounded, so
+// they stay request-scoped and cannot grow the shared data cache.
+const getGalleryProjectsCached = unstable_cache(
+  (category: string | undefined, tech: string | undefined, page: number) =>
+    queryGalleryProjects("", category, tech, page),
+  ["gallery-projects"],
+  { tags: [PROJECTS_TAG], revalidate: 300 },
+);
+
+const getGalleryProjectsForRequest = cache(
+  (
     q: string,
     category: string | undefined,
     tech: string | undefined,
     page: number,
-  ): Promise<{ items: ProjectCardData[]; total: number }> => {
-    const where: Prisma.ProjectWhereInput = {
-      status: ProjectStatus.PUBLISHED,
-    };
-
-    if (category) {
-      where.category = { slug: category };
-    }
-
-    if (tech) {
-      where.projectTechnologies = {
-        some: {
-          technology: {
-            slug: tech,
-          },
-        },
-      };
-    }
-
-    if (q) {
-      where.OR = [
-        { title: { contains: q } },
-        { creatorStudent: { name: { contains: q } } },
-        { creator: { fullName: { contains: q } } },
-      ];
-    }
-
-    const [total, rows] = await prisma.$transaction([
-      prisma.project.count({ where }),
-      prisma.project.findMany({
-        where,
-        orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
-        skip: (page - 1) * GALLERY_PAGE_SIZE,
-        take: GALLERY_PAGE_SIZE,
-        select: projectCardSelect,
-      }),
-    ]);
-
-    return {
-      items: rows.map(toProjectCard),
-      total,
-    };
-  },
+  ) =>
+    q
+      ? queryGalleryProjects(q, category, tech, page)
+      : getGalleryProjectsCached(category, tech, page),
 );
 
 export function getGalleryProjects(
   filters: GalleryFilters,
 ): Promise<{ items: ProjectCardData[]; total: number }> {
-  return getGalleryProjectsCached(
+  return getGalleryProjectsForRequest(
     filters.q,
     filters.category,
     filters.tech,
@@ -275,17 +338,23 @@ export function getGalleryProjects(
   );
 }
 
-export const getProjectTaxonomies = cache(async () => {
-  const [categories, technologies] = await prisma.$transaction([
-    prisma.category.findMany({
-      orderBy: { name: "asc" },
-      select: { name: true, slug: true },
-    }),
-    prisma.technology.findMany({
-      orderBy: { name: "asc" },
-      select: { name: true, slug: true },
-    }),
-  ]);
+const getProjectTaxonomiesCached = unstable_cache(
+  async () => {
+    const [categories, technologies] = await prisma.$transaction([
+      prisma.category.findMany({
+        orderBy: { name: "asc" },
+        select: { name: true, slug: true },
+      }),
+      prisma.technology.findMany({
+        orderBy: { name: "asc" },
+        select: { name: true, slug: true },
+      }),
+    ]);
 
-  return { categories, technologies };
-});
+    return { categories, technologies };
+  },
+  ["project-taxonomies"],
+  { tags: [TAXONOMIES_TAG], revalidate: 3600 },
+);
+
+export const getProjectTaxonomies = cache(() => getProjectTaxonomiesCached());

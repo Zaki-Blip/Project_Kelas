@@ -4,12 +4,10 @@ import { prisma } from "@/lib/db";
 import { hmac } from "@/lib/auth/request";
 
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
-const REGISTER_WINDOW_MS = 60 * 60 * 1000;
 const ATTEMPT_RETENTION_MS = 24 * 60 * 60 * 1000;
 
 const LOGIN_IDENTIFIER_LIMIT = 5;
 const LOGIN_IP_LIMIT = 20;
-const REGISTER_IP_LIMIT = 5;
 
 function loginIdentifierKey(identifier: string, ip: string): string {
   return hmac(`login:identifier:${identifier}:ip:${ip}`);
@@ -17,10 +15,6 @@ function loginIdentifierKey(identifier: string, ip: string): string {
 
 function loginIpKey(ip: string): string {
   return hmac(`login:ip:${ip}`);
-}
-
-function registerIpKey(ip: string): string {
-  return hmac(`register:ip:${ip}`);
 }
 
 async function cleanupOldAttempts(): Promise<void> {
@@ -93,36 +87,3 @@ export async function clearLoginFailures(identifier: string, ip: string): Promis
   }
 }
 
-export async function isRegisterRateLimited(ip: string): Promise<boolean> {
-  try {
-    if (Math.random() < 0.1) {
-      void cleanupOldAttempts();
-    }
-
-    const count = await prisma.authAttempt.count({
-      where: {
-        action: "REGISTER",
-        keyHash: registerIpKey(ip),
-        createdAt: { gte: new Date(Date.now() - REGISTER_WINDOW_MS) },
-      },
-    });
-
-    return count >= REGISTER_IP_LIMIT;
-  } catch (error) {
-    console.error("Register rate limit check error:", error);
-    return false;
-  }
-}
-
-export async function recordRegisterAttempt(ip: string): Promise<void> {
-  try {
-    await prisma.authAttempt.create({
-      data: {
-        action: "REGISTER",
-        keyHash: registerIpKey(ip),
-      },
-    });
-  } catch (error) {
-    console.error("Failed to record register attempt:", error);
-  }
-}

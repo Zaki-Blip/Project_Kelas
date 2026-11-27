@@ -3,6 +3,33 @@
 import "dotenv/config";
 import { defineConfig } from "prisma/config";
 
+function resolveDatabaseUrl(): string | undefined {
+  const databaseUrl = process.env["DATABASE_URL"];
+  const hostOverride = process.env["DATABASE_HOST_OVERRIDE"]?.trim();
+
+  if (!databaseUrl) {
+    return undefined;
+  }
+
+  try {
+    const url = new URL(databaseUrl);
+
+    if (hostOverride) {
+      url.hostname = hostOverride;
+    }
+
+    // The Prisma schema engine does not treat a missing SSL parameter as TLS,
+    // even for hosts that require it. TiDB Cloud only accepts TLS connections.
+    if (url.hostname.endsWith(".tidbcloud.com") && !url.searchParams.has("sslaccept")) {
+      url.searchParams.set("sslaccept", "strict");
+    }
+
+    return url.toString();
+  } catch {
+    return databaseUrl;
+  }
+}
+
 export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations: {
@@ -10,6 +37,6 @@ export default defineConfig({
     seed: "tsx prisma/seed.ts",
   },
   datasource: {
-    url: process.env["DATABASE_URL"],
+    url: resolveDatabaseUrl(),
   },
 });

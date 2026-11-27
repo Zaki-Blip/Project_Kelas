@@ -13,17 +13,27 @@ import { useEffect, useRef } from "react";
  * - a visible loading fallback with the `Memuat…` screen-reader label, and
  * - a hidden streamed segment that already contains real content.
  */
-function hasStuckLoadingBoundary(): boolean {
-  const fallback = Array.from(
-    document.querySelectorAll<HTMLElement>('[aria-busy="true"]'),
-  ).find((element) =>
-    element
-      .querySelector(".visuallyHidden")
-      ?.textContent?.trim()
-      .startsWith("Memuat"),
-  );
+function hasLoadingFallback(): boolean {
+  return Array.from(
+    document.querySelectorAll<HTMLElement>('[role="status"], [aria-busy="true"]'),
+  ).some((element) => {
+    const ownText = element.textContent?.trim() ?? "";
 
-  if (!fallback) {
+    if (element.getAttribute("role") === "status") {
+      return ownText.startsWith("Memuat");
+    }
+
+    return (
+      element
+        .querySelector(".visuallyHidden")
+        ?.textContent?.trim()
+        .startsWith("Memuat") ?? false
+    );
+  });
+}
+
+function hasStuckLoadingBoundary(): boolean {
+  if (!hasLoadingFallback()) {
     return false;
   }
 
@@ -32,17 +42,6 @@ function hasStuckLoadingBoundary(): boolean {
   ).some(
     (segment) =>
       segment.hidden && (segment.textContent?.trim().length ?? 0) > 0,
-  );
-}
-
-function hasLoadingFallback(): boolean {
-  return Array.from(
-    document.querySelectorAll<HTMLElement>('[aria-busy="true"]'),
-  ).some((element) =>
-    element
-      .querySelector(".visuallyHidden")
-      ?.textContent?.trim()
-      .startsWith("Memuat"),
   );
 }
 

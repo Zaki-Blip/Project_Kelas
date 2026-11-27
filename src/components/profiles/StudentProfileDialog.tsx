@@ -15,7 +15,7 @@ type StudentProfileDialogProps = {
 export function StudentProfileDialog({ students }: StudentProfileDialogProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
   const selected = selectedId
     ? (students.find((student) => student.id === selectedId) ?? null)
     : null;
@@ -26,9 +26,14 @@ export function StudentProfileDialog({ students }: StudentProfileDialogProps) {
         return;
       }
 
-      const trigger = event.target.closest("[data-student-profile]");
+      // Tautan sosial di dalam kartu tetap membuka tautannya, bukan profil.
+      if (event.target.closest("a")) {
+        return;
+      }
 
-      if (!(trigger instanceof HTMLButtonElement)) {
+      const trigger = event.target.closest<HTMLElement>("[data-student-profile]");
+
+      if (!trigger) {
         return;
       }
 
@@ -38,7 +43,10 @@ export function StudentProfileDialog({ students }: StudentProfileDialogProps) {
         return;
       }
 
-      triggerRef.current = trigger;
+      triggerRef.current =
+        trigger instanceof HTMLButtonElement
+          ? trigger
+          : (trigger.querySelector<HTMLElement>("button") ?? trigger);
       setSelectedId(studentId);
     }
 

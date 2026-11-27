@@ -4,7 +4,6 @@ import { GalleryFilters } from "@/components/projects/GalleryFilters";
 import { GalleryPagination } from "@/components/projects/GalleryPagination";
 import { ProjectGrid } from "@/components/projects/ProjectGrid";
 import { Button } from "@/components/ui/Button";
-import { requireUser } from "@/lib/auth/guards";
 import { cn } from "@/lib/cn";
 import { GALLERY_PAGE_SIZE } from "@/lib/projects/constants";
 import { getGalleryProjects, getProjectTaxonomies } from "@/lib/projects/queries";
@@ -18,10 +17,6 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/dashboard",
   },
-  robots: {
-    index: false,
-    follow: false,
-  },
 };
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -31,8 +26,6 @@ function firstParam(value: string | string[] | undefined): string | undefined {
 }
 
 export default async function DashboardPage({ searchParams }: { searchParams: SearchParams }) {
-  await requireUser("/dashboard");
-
   const params = await searchParams;
   const requestedFilters = parseGallerySearchParams(params);
   const taxonomies = await getProjectTaxonomies();
@@ -127,7 +120,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
       ) : (
         <>
           <h2 className="visuallyHidden">Daftar karya</h2>
-          <ProjectGrid projects={result.items} isAuthenticated priorityFirst />
+          <ProjectGrid projects={result.items} priorityFirst />
           <GalleryPagination
             filters={filters}
             currentPage={filters.page}

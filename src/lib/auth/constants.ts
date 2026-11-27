@@ -1,4 +1,4 @@
-export const SESSION_COOKIE_NAME_PRODUCTION = "kk_session";
+export const SESSION_COOKIE_NAME_PRODUCTION = "__Host-kk_session";
 export const SESSION_COOKIE_NAME_DEVELOPMENT = "kk_session";
 
 export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7;
@@ -9,5 +9,7 @@ export function isProduction(): boolean {
 }
 
 export function getSessionCookieName(): string {
-  return "kk_session";
+  return isProduction()
+    ? SESSION_COOKIE_NAME_PRODUCTION
+    : SESSION_COOKIE_NAME_DEVELOPMENT;
 }

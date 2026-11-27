@@ -5,25 +5,22 @@ import { redirect } from "next/navigation";
 
 import { Role } from "@/generated/prisma/client";
 import { createSession, destroySession } from "@/lib/auth/session";
-import { hashPassword, DUMMY_PASSWORD_HASH, verifyPassword } from "@/lib/auth/password";
+import { DUMMY_PASSWORD_HASH, verifyPassword } from "@/lib/auth/password";
 import { getClientIp } from "@/lib/auth/request";
 import {
   clearLoginFailures,
   isLoginRateLimited,
-  isRegisterRateLimited,
   recordLoginFailure,
-  recordRegisterAttempt,
 } from "@/lib/auth/rate-limit";
 import { prisma } from "@/lib/db";
 import { assertSameOrigin, OriginError } from "@/lib/security/origin";
 import { safeNextPath } from "@/lib/security/urls";
-import { loginSchema, registerSchema } from "@/lib/validation/auth";
-import type { AuthActionState, AuthFormValues } from "@/types/action";
+import { loginSchema } from "@/lib/validation/auth";
+import type { AuthActionState } from "@/types/action";
 
 const INVALID_REQUEST_ERROR = "Permintaan tidak valid. Muat ulang halaman lalu coba lagi.";
 const INVALID_LOGIN_ERROR = "Email/username atau password salah.";
 const RATE_LIMIT_ERROR = "Terlalu banyak percobaan. Coba lagi nanti.";
-const REGISTER_CONFLICT_ERROR = "Email atau username tidak dapat digunakan.";
 const GENERIC_ERROR = "Terjadi kesalahan. Coba lagi nanti.";
 
 function getFormString(formData: FormData, key: string): string {
@@ -36,23 +33,6 @@ function getOptionalFormString(formData: FormData, key: string): string | undefi
   const value = formData.get(key);
 
   return typeof value === "string" ? value : undefined;
-}
-
-function isUniqueConstraintError(error: unknown): boolean {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "code" in error &&
-    (error as { code?: unknown }).code === "P2002"
-  );
-}
-
-function registrationValues(
-  fullName: string,
-  username: string,
-  email: string,
-): AuthFormValues {
-  return { fullName, username, email };
 }
 
 export async function loginAction(
@@ -101,6 +81,7 @@ export async function loginAction(
       select: {
         id: true,
         passwordHash: true,
+        role: true,
       },
     });
 
@@ -112,7 +93,10 @@ export async function loginAction(
       await verifyPassword(DUMMY_PASSWORD_HASH, password);
     }
 
-    if (!user || !passwordMatches) {
+    // Only administrators can sign in. Regular visitor accounts are no longer
+    // part of the product, so any non-admin user is rejected with the same
+    // generic error as a wrong password.
+    if (!user || !passwordMatches || user.role !== Role.ADMIN) {
       await recordLoginFailure(identifier, ip);
 
       return { formError: INVALID_LOGIN_ERROR, values: { identifier } };
@@ -127,90 +111,6 @@ export async function loginAction(
   }
 
   redirect(nextPath);
-}
-
-export async function registerAction(
-  previousState: AuthActionState | undefined,
-  formData: FormData,
-): Promise<AuthActionState> {
-  try {
-    await assertSameOrigin();
-  } catch (error) {
-    if (!(error instanceof OriginError)) {
-      console.error("Registration origin check failed.", error);
-    }
-
-    return { formError: INVALID_REQUEST_ERROR, values: previousState?.values };
-  }
-
-  const rawFullName = getFormString(formData, "fullName");
-  const rawUsername = getFormString(formData, "username");
-  const rawEmail = getFormString(formData, "email");
-  const values = registrationValues(rawFullName, rawUsername, rawEmail);
-  const parsed = registerSchema.safeParse({
-    fullName: rawFullName,
-    username: rawUsername,
-    email: rawEmail,
-    password: getFormString(formData, "password"),
-    confirmPassword: getFormString(formData, "confirmPassword"),
-    next: getOptionalFormString(formData, "next"),
-  });
-
-  if (!parsed.success) {
-    return {
-      fieldErrors: parsed.error.flatten().fieldErrors,
-      values,
-    };
-  }
-
-  const { fullName, username, email, password, next } = parsed.data;
-  const nextPath = safeNextPath(next);
-
-  try {
-    const headerStore = await headers();
-    const ip = getClientIp(headerStore);
-
-    if (await isRegisterRateLimited(ip)) {
-      return { formError: RATE_LIMIT_ERROR, values };
-    }
-
-    const existingUser = await prisma.user.findFirst({
-      where: {
-        OR: [{ email }, { username }],
-      },
-      select: { id: true },
-    });
-
-    if (existingUser) {
-      await recordRegisterAttempt(ip);
-
-      return { formError: REGISTER_CONFLICT_ERROR, values };
-    }
-
-    const passwordHash = await hashPassword(password);
-
-    await recordRegisterAttempt(ip);
-    await prisma.user.create({
-      data: {
-        fullName,
-        username,
-        email,
-        passwordHash,
-        role: Role.USER,
-      },
-      select: { id: true },
-    });
-  } catch (error) {
-    if (isUniqueConstraintError(error)) {
-      return { formError: REGISTER_CONFLICT_ERROR, values };
-    }
-
-    console.error("Registration failed.", error);
-
-    return { formError: GENERIC_ERROR, values };
-  }
-
-  redirect(`/login?registered=1&next=${encodeURIComponent(nextPath)}`);
 }
 
 export async function logoutAction(): Promise<void> {

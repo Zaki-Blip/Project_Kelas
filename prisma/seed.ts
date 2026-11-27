@@ -1,7 +1,5 @@
 import "dotenv/config";
 
-import { randomBytes } from "node:crypto";
-
 import { hash } from "@node-rs/argon2";
 import {
   PklStatus,
@@ -352,7 +350,7 @@ async function seedAdmin(): Promise<void> {
     },
   });
 
-  console.log(`Admin user ready: ${adminUsername} (${adminEmail}) / password: ${adminPassword}`);
+  console.log(`Admin user ready: ${adminUsername} (${adminEmail}).`);
 }
 
 async function main() {

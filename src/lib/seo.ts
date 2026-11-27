@@ -1,9 +1,9 @@
-const DEFAULT_SITE_URL = "http://localhost:3000";
+import { resolveSiteUrl } from "@/lib/site-url";
 
 export const SITE_NAME = "KaryaKelas";
 export const SITE_DESCRIPTION =
   "Katalog proyek hasil karya siswa: temukan karya, buka detail, dan coba pratinjau langsung.";
-export const SITE_URL = new URL(process.env.APP_URL ?? DEFAULT_SITE_URL);
+export const SITE_URL = resolveSiteUrl();
 export const DEFAULT_OG_IMAGE = {
   url: "/opengraph-image",
   width: 1200,

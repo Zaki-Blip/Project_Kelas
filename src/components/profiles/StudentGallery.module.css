@@ -16,6 +16,7 @@
   border-radius: var(--radius);
   background: var(--color-surface);
   box-shadow: var(--shadow);
+  cursor: pointer;
   transition:
     box-shadow var(--transition),
     transform var(--transition);
@@ -45,6 +46,7 @@
   background: transparent;
   color: var(--color-ink);
   text-align: left;
+  cursor: pointer;
 }
 
 .photoButton:focus-visible {

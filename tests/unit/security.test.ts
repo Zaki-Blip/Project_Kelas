@@ -399,8 +399,6 @@ describe("safeNextPath", () => {
       "/login",
       "/login/",
       "/login?next=/dashboard",
-      "/register",
-      "/register/foo",
     ];
 
     for (const value of invalid) {

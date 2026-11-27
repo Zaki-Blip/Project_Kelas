@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Button } from "@/components/ui/Button";
-import { getCurrentUser } from "@/lib/auth/session";
 import { cn } from "@/lib/cn";
 import { absoluteUrl, DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/seo";
 import styles from "./about.module.css";
@@ -49,7 +48,6 @@ const principles = [
 ];
 
 export default async function AboutPage() {
-  const user = await getCurrentUser();
   const aboutJsonLd = {
     "@context": "https://schema.org",
     "@type": "AboutPage",
@@ -78,25 +76,12 @@ export default async function AboutPage() {
           sediakan pencarian yang cepat, dan beri jalan langsung ke versi langsungnya.
         </p>
         <div className={styles.actions}>
-          {user ? (
-            <>
-              <Button href="/dashboard" size="lg">
-                Buka Galeri
-              </Button>
-              <Button href="/" variant="outline" size="lg">
-                Ke Beranda
-              </Button>
-            </>
-          ) : (
-            <>
-              <Button href="/register" size="lg">
-                Buat Akun
-              </Button>
-              <Button href="/login" variant="outline" size="lg">
-                Masuk
-              </Button>
-            </>
-          )}
+          <Button href="/dashboard" size="lg">
+            Buka Galeri
+          </Button>
+          <Button href="/" variant="outline" size="lg">
+            Ke Beranda
+          </Button>
         </div>
       </section>
 

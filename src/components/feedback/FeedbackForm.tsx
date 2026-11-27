@@ -7,13 +7,7 @@ import { submitFeedbackAction } from "@/server/actions/feedback";
 import type { FeedbackActionState } from "@/types/action";
 import styles from "./FeedbackForm.module.css";
 
-type FeedbackFormProps = {
-  user: {
-    fullName: string;
-  };
-};
-
-export function FeedbackForm({ user }: FeedbackFormProps) {
+export function FeedbackForm() {
   const [state, formAction] = useActionState<
     FeedbackActionState | undefined,
     FormData
@@ -57,11 +51,6 @@ export function FeedbackForm({ user }: FeedbackFormProps) {
           </ul>
         </div>
       ) : null}
-
-      <p className={styles.identity}>
-        Dikirim sebagai <strong>{user.fullName}</strong>. Email akunmu ikut
-        terkirim agar pengelola bisa membalas.
-      </p>
 
       <div className={styles.honeypot} aria-hidden="true">
         <label htmlFor="feedback-gotcha">Jangan diisi</label>

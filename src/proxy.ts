@@ -5,13 +5,9 @@ import {
   parsePreviewAllowedHosts,
 } from "@/lib/preview/allowlist";
 
-const PROTECTED_PATHS = [
-  "/admin",
-  "/dashboard",
-  "/projects",
-  "/laporan-pkl",
-  "/profil-kelas",
-] as const;
+// Only the admin area needs a session. Every public page (gallery, project
+// detail, class profile, PKL info) is open to anonymous visitors.
+const PROTECTED_PATHS = ["/admin"] as const;
 
 function isProtectedPath(pathname: string): boolean {
   return PROTECTED_PATHS.some(
@@ -26,12 +22,13 @@ function hasSessionCookie(request: NextRequest): boolean {
   );
 }
 
+const previewOrigins = getPreviewFrameSources(
+  parsePreviewAllowedHosts(process.env.PREVIEW_ALLOWED_HOSTS),
+);
+const frameSources = previewOrigins.length > 0 ? previewOrigins.join(" ") : "'none'";
+
 function buildContentSecurityPolicy(nonce: string): string {
   const isDevelopment = process.env.NODE_ENV !== "production";
-  const previewOrigins = getPreviewFrameSources(
-    parsePreviewAllowedHosts(process.env.PREVIEW_ALLOWED_HOSTS),
-  );
-  const frameSources = previewOrigins.length > 0 ? previewOrigins.join(" ") : "'none'";
 
   return [
     "default-src 'self'",
@@ -89,7 +86,7 @@ export const config = {
   matcher: [
     {
       source:
-        "/((?!api|_next/static|_next/image|seed/|favicon.ico|robots.txt|sitemap.xml|manifest.webmanifest).*)",
+        "/((?!api|_next/static|_next/image|seed/|icons/|icon\\.svg|sw\\.js|offline\\.html|opengraph-image|favicon\\.ico|robots\\.txt|sitemap\\.xml|manifest\\.webmanifest).*)",
       missing: [
         { type: "header", key: "next-router-prefetch" },
         { type: "header", key: "purpose", value: "prefetch" },

@@ -7,7 +7,7 @@ import {
 } from "@/lib/preview/allowlist";
 
 const FALLBACK_PATH = "/dashboard";
-const AUTH_PATH_PREFIXES = ["/login", "/register"] as const;
+const AUTH_PATH_PREFIXES = ["/login"] as const;
 const MAX_URL_LENGTH = 2048;
 const GITHUB_HOSTS = new Set(["github.com", "www.github.com"]);
 

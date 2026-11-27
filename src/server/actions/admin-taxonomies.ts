@@ -6,6 +6,8 @@ import { redirect } from "next/navigation";
 import { Prisma } from "@/generated/prisma/client";
 import { safeAdminReturnPath, withAdminNotice } from "@/lib/admin/paths";
 import { getAdminSession } from "@/lib/auth/guards";
+import { revalidatePublicTags } from "@/lib/cache/revalidate";
+import { PROJECTS_TAG, TAXONOMIES_TAG } from "@/lib/cache/tags";
 import { prisma } from "@/lib/db";
 import { slugify } from "@/lib/slug";
 import { assertSameOrigin } from "@/lib/security/origin";
@@ -53,6 +55,7 @@ function parseTaxonomyForm(formData: FormData): ParsedTaxonomy | null {
 }
 
 function revalidateTaxonomyPaths(): void {
+  revalidatePublicTags([TAXONOMIES_TAG, PROJECTS_TAG]);
   revalidatePath("/");
   revalidatePath("/dashboard");
   revalidatePath("/admin");

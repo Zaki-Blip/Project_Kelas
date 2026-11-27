@@ -5,7 +5,6 @@ import { notFound } from "next/navigation";
 import { FullscreenButton } from "@/components/projects/FullscreenButton";
 import { LivePreviewFrame } from "@/components/projects/LivePreviewFrame";
 import { Button } from "@/components/ui/Button";
-import { requireUser } from "@/lib/auth/guards";
 import { cn } from "@/lib/cn";
 import { getProjectDetail } from "@/lib/projects/queries";
 import { getProjectHref } from "@/lib/projects/urls";
@@ -52,7 +51,6 @@ export async function generateMetadata({ params }: PreviewPageProps): Promise<Me
 
 export default async function ProjectPreviewPage({ params }: PreviewPageProps) {
   const { slug: rawSlug } = await params;
-  await requireUser(`/projects/${encodeURIComponent(rawSlug)}/preview`);
   const slug = parseProjectSlug(rawSlug);
 
   if (!slug) {

@@ -3,20 +3,6 @@
   gap: 18px;
 }
 
-.identity {
-  padding: 10px 12px;
-  border: var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg);
-  color: var(--color-muted);
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.identity strong {
-  color: var(--color-ink);
-}
-
 .honeypot {
   position: absolute;
   left: -9999px;

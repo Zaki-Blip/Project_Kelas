@@ -6,6 +6,8 @@ import { redirect } from "next/navigation";
 import { Prisma } from "@/generated/prisma/client";
 import { safeAdminReturnPath, withAdminNotice } from "@/lib/admin/paths";
 import { getAdminSession } from "@/lib/auth/guards";
+import { revalidatePublicTags } from "@/lib/cache/revalidate";
+import { PROJECTS_TAG } from "@/lib/cache/tags";
 import { prisma } from "@/lib/db";
 import { isAllowedImagePath } from "@/lib/security/images";
 import { assertSameOrigin } from "@/lib/security/origin";
@@ -46,6 +48,7 @@ function parseImagesField(formData: FormData): { images: unknown[] } | { error: 
 }
 
 function revalidateProjectPaths(slug: string, oldSlug?: string): void {
+  revalidatePublicTags([PROJECTS_TAG]);
   revalidatePath("/");
   revalidatePath("/dashboard");
   revalidatePath("/admin");

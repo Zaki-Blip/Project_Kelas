@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Button } from "@/components/ui/Button";
-import { requireUser } from "@/lib/auth/guards";
+import { getAdminSession } from "@/lib/auth/guards";
 import { cn } from "@/lib/cn";
 import { getProjectDetail } from "@/lib/projects/queries";
 import { getProjectPreviewHref } from "@/lib/projects/urls";
@@ -62,10 +62,6 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
     alternates: {
       canonical,
     },
-    robots: {
-      index: false,
-      follow: false,
-    },
     openGraph: {
       type: "article",
       url: canonical,
@@ -91,7 +87,7 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
 
 export default async function ProjectDetailPage({ params }: ProjectPageProps) {
   const { slug: rawSlug } = await params;
-  const session = await requireUser(`/projects/${encodeURIComponent(rawSlug)}`);
+  const session = await getAdminSession();
   const slug = parseProjectSlug(rawSlug);
 
   if (!slug) {
@@ -104,7 +100,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
     notFound();
   }
 
-  const isAdmin = session.user.role === "ADMIN";
+  const isAdmin = session !== null;
   const previewUrl = getPreviewUrl(project.previewUrl);
   const githubUrl = getGitHubUrl(project.githubUrl);
   const previewHref = getProjectPreviewHref(project.slug);

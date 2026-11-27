@@ -5,7 +5,7 @@ import Link from "next/link";
 import { StudentGallery } from "@/components/profiles/StudentGallery";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Button } from "@/components/ui/Button";
-import { requireUser } from "@/lib/auth/guards";
+import { getAdminSession } from "@/lib/auth/guards";
 import { cn } from "@/lib/cn";
 import { getInitials } from "@/lib/profiles/display";
 import {
@@ -24,10 +24,6 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/profil-kelas",
   },
-  robots: {
-    index: false,
-    follow: false,
-  },
   openGraph: {
     title: "Profil Kelas XII RPL 1 — KaryaKelas",
     description:
@@ -44,7 +40,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ClassProfilePage() {
-  const session = await requireUser("/profil-kelas");
+  const session = await getAdminSession();
   const [classProfile, rawStudents] = await Promise.all([
     getClassProfile(),
     getVisibleStudentProfiles(),
@@ -65,7 +61,7 @@ export default async function ClassProfilePage() {
       ?.split(/\n{2,}/)
       .map((paragraph) => paragraph.trim())
       .filter((paragraph) => paragraph.length > 0) ?? [];
-  const isAdmin = session.user.role === "ADMIN";
+  const isAdmin = session !== null;
   const profileJsonLd = {
     "@context": "https://schema.org",
     "@type": "ProfilePage",
@@ -180,8 +176,8 @@ export default async function ClassProfilePage() {
               Wajah di balik karya
             </h2>
             <p className={styles.sectionText}>
-              Arahkan kursor atau sentuh foto untuk melihat tautan sosial dan profil
-              lengkap.
+              Klik foto atau kartu siswa untuk langsung membuka detail profil,
+              lengkap dengan bio dan tautan sosialnya.
             </p>
           </div>
           <span className={styles.countBadge}>{students.length} profil</span>

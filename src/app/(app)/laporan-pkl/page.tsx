@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 
 import { Button } from "@/components/ui/Button";
-import { requireUser } from "@/lib/auth/guards";
 import { cn } from "@/lib/cn";
 import pageStyles from "../app-pages.module.css";
 import styles from "./laporan-pkl.module.css";
@@ -20,8 +19,6 @@ export const metadata: Metadata = {
 };
 
 export default async function PklReportPage() {
-  await requireUser("/laporan-pkl");
-
   return (
     <section className={cn("container", pageStyles.page)}>
       <header className={pageStyles.header}>

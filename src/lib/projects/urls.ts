@@ -8,10 +8,6 @@ export function getProjectPreviewHref(slug: string): string {
   return `${getProjectHref(slug)}/preview`;
 }
 
-export function getLoginNextHref(nextPath: string): string {
-  return `/login?${new URLSearchParams({ next: nextPath }).toString()}`;
-}
-
 export function buildGalleryHref(filters: GalleryFilters, page = filters.page): string {
   const params = new URLSearchParams();
 

@@ -20,11 +20,7 @@ vi.mock("@/lib/auth/cookies", () => ({
   hasSessionCookie: hasSessionCookieMock,
 }));
 
-import {
-  getAdminSession,
-  requireAdmin,
-  requireUser,
-} from "@/lib/auth/guards";
+import { getAdminSession, requireAdmin } from "@/lib/auth/guards";
 import type { AuthSession } from "@/lib/auth/session";
 
 const userSession: AuthSession = {
@@ -58,35 +54,6 @@ beforeEach(() => {
   hasSessionCookieMock.mockReset();
 });
 
-describe("requireUser", () => {
-  it("returns the current session when authenticated", async () => {
-    getSessionMock.mockResolvedValue(userSession);
-
-    await expect(requireUser()).resolves.toBe(userSession);
-    expect(hasSessionCookieMock).not.toHaveBeenCalled();
-    expect(redirectMock).not.toHaveBeenCalled();
-  });
-
-  it("redirects to login when no session or cookie exists", async () => {
-    getSessionMock.mockResolvedValue(null);
-    hasSessionCookieMock.mockResolvedValue(false);
-
-    await expect(requireUser("/projects/kasir-kita")).rejects.toThrow(
-      "REDIRECT:/login?next=%2Fprojects%2Fkasir-kita",
-    );
-    expect(hasSessionCookieMock).toHaveBeenCalledTimes(1);
-  });
-
-  it("marks the redirect as expired when a stale cookie exists", async () => {
-    getSessionMock.mockResolvedValue(null);
-    hasSessionCookieMock.mockResolvedValue(true);
-
-    await expect(requireUser()).rejects.toThrow(
-      "REDIRECT:/login?next=%2Fdashboard&expired=1",
-    );
-  });
-});
-
 describe("requireAdmin", () => {
   it("returns the session for an ADMIN user", async () => {
     getSessionMock.mockResolvedValue(adminSession);
@@ -103,12 +70,22 @@ describe("requireAdmin", () => {
     );
   });
 
-  it("redirects unauthenticated visitors to login with the admin next path", async () => {
+  it("redirects anonymous visitors to the admin login", async () => {
     getSessionMock.mockResolvedValue(null);
     hasSessionCookieMock.mockResolvedValue(false);
 
     await expect(requireAdmin("/admin/categories")).rejects.toThrow(
       "REDIRECT:/login?next=%2Fadmin%2Fcategories",
+    );
+    expect(hasSessionCookieMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("marks the redirect as expired when a stale cookie exists", async () => {
+    getSessionMock.mockResolvedValue(null);
+    hasSessionCookieMock.mockResolvedValue(true);
+
+    await expect(requireAdmin()).rejects.toThrow(
+      "REDIRECT:/login?next=%2Fadmin&expired=1",
     );
   });
 });

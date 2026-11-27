@@ -6,15 +6,16 @@ Katalog karya siswa untuk melihat, mencari, dan mencoba proyek kelas. Aplikasi i
 
 - Landing page publik dengan pratinjau project `PUBLISHED` terbaru.
 - Halaman Tentang.
-- Seluruh halaman dapat diakses tanpa registrasi atau login.
+- Login admin (khusus pengelola) dan logout dengan session opaq server-side. Pengunjung tidak perlu akun.
 - Galeri karya dengan pencarian, filter kategori/teknologi, dan paginasi.
-- Detail project dan live preview terbuka untuk publik; preview memakai iframe yang di-sandbox dan dibatasi host allowlist.
+- Detail project terbuka untuk publik; live preview memakai iframe yang di-sandbox dan dibatasi host allowlist.
 - Pembuat dan anggota project dipilih dari nama-nama anggota pada profil kelas.
 - Halaman `/profil-kelas` dengan identitas kelas, galeri foto siswa, overlay tautan sosial siswa, dan modal profil.
 - Panel `/admin` untuk CRUD project, kategori, teknologi, laporan PKL, serta profil kelas dan siswa.
 - Halaman `/laporan-pkl` dengan status **Coming Soon**; pengumpulan laporan dibuka 1 bulan sebelum masa PKL selesai.
 - Halaman `/admin/laporan-pkl` untuk admin meninjau, memberi catatan, dan menghapus laporan.
-- Kotak saran anonim di beranda, terhubung ke Formspree.
+- Kotak saran di beranda untuk semua pengunjung tanpa akun, terhubung ke Formspree.
+- Cache data publik berbasis tag (`unstable_cache`) agar kunjungan berulang tidak selalu memukul database; aksi admin otomatis memanggil `revalidateTag`.
 - PWA Web Manifest (`/manifest.webmanifest`), ikon any/maskable, service worker production, dan halaman offline.
 - OpenGraph generator dinamis (`/opengraph-image`), Twitter Card, canonical, dan metadata artikel untuk detail proyek.
 - Structured Data Schema.org JSON-LD (`WebSite`, `EducationalOrganization`, `CollectionPage`/`ItemList`, `AboutPage`, `ProfilePage`, `CreativeWork`, `BreadcrumbList`) dengan serializer yang aman.
@@ -61,6 +62,7 @@ Katalog karya siswa untuk melihat, mencari, dan mencoba proyek kelas. Aplikasi i
    ```dotenv
    DATABASE_URL="mysql://root@localhost:3306/karyakelas"
    APP_URL="http://localhost:3000"
+   AUTH_SECRET="isi-dengan-secret-acak-minimal-32-byte"
    BLOB_READ_WRITE_TOKEN=""
    FORMSPREE_ENDPOINT=""
    PREVIEW_ALLOWED_HOSTS="*.vercel.app"
@@ -86,7 +88,7 @@ Katalog karya siswa untuk melihat, mencari, dan mencoba proyek kelas. Aplikasi i
 
 - Profil kelas demo `XII RPL 1` dan enam profil siswa dibuat saat `SEED_DEMO_DATA="true"`. Foto placeholder tersedia di `public/seed/profiles/`.
 - Project demo memakai nama profil siswa tersebut sebagai pembuat dan anggota tim.
-- User lama tetap dibuat untuk data laporan PKL demo, tetapi tidak dipakai untuk login karena aplikasi tidak memiliki autentikasi.
+- User demo hanya dipakai sebagai data relasi project lama; login pengunjung sudah dihapus sehingga akun `USER` tidak bisa masuk. Login hanya tersedia untuk akun `ADMIN` lewat `/login`.
 
 Set `SEED_DEMO_DATA="false"` untuk deployment nyata. Seed bersifat idempotent, tetapi tetap tinjau data yang dibuat.
 
@@ -95,15 +97,25 @@ Set `SEED_DEMO_DATA="false"` untuk deployment nyata. Seed bersifat idempotent, t
 | Variabel | Wajib | Keterangan |
 | --- | --- | --- |
 | `DATABASE_URL` | Ya | URL MySQL. Gunakan `sslaccept=strict` untuk database hosted. |
-| `APP_URL` | Ya | Origin canonical aplikasi. Gunakan `https://...` di production. |
+| `DATABASE_CONNECTION_LIMIT` | Tidak | Ukuran pool MySQL (1–20). Default `3`, cocok untuk TiDB Cloud di serverless. |
+| `DATABASE_HOST_OVERRIDE` | Tidak | Override hostname database saja. Berguna jika `DATABASE_URL` disimpan sebagai secret write-only dan hostname perlu dikoreksi tanpa mengganti password. |
+| `APP_URL` | Ya | Origin canonical aplikasi. Gunakan `https://...` di production. Di Vercel, nilai `localhost` diabaikan dan aplikasi memakai hostname deployment. |
+| `AUTH_SECRET` | Ya | Secret acak minimal 32 byte untuk HMAC session/rate-limit. |
 | `BLOB_READ_WRITE_TOKEN` | Upload | Token Vercel Blob. Upload gagal dengan pesan yang jelas jika kosong. |
 | `FORMSPREE_ENDPOINT` | Saran | Endpoint Formspree untuk kotak saran beranda, misalnya `https://formspree.io/f/xxxxxxxx`. Jika kosong, form menampilkan pesan belum aktif. |
 | `PREVIEW_ALLOWED_HOSTS` | Tidak | Daftar host preview dipisah koma. Mendukung wildcard, misalnya `*.vercel.app,*.netlify.app`. |
 | `SEED_DEMO_DATA` | Seed | Set `true` untuk membuat project, laporan PKL, dan profil kelas/siswa demo. Project memakai profil siswa sebagai pembuat/anggota. |
 
+## Akses admin
+
+- Semua halaman publik terbuka tanpa login: beranda, Tentang, galeri, detail proyek, profil kelas, dan laporan PKL.
+- Login admin ada di `/login` dan sengaja tidak ditautkan dari header maupun footer.
+- Hanya akun dengan role `ADMIN` yang bisa masuk. Akun `USER` lama ditolak.
+- Buat akun admin lewat seed (`SEED_ADMIN_*`) atau langsung di database dengan role `ADMIN`.
+
 ## Kotak saran (Formspree)
 
-Kotak saran ada di beranda, pada bagian `#kotak-saran`. Form bisa dikirim secara anonim tanpa akun.
+Kotak saran ada di beranda, pada bagian `#kotak-saran`. Form terbuka untuk semua pengunjung tanpa perlu membuat akun.
 
 Untuk mengaktifkannya:
 
@@ -117,7 +129,7 @@ Untuk mengaktifkannya:
 
 4. Restart `npm run dev`. Untuk production, tambahkan variabel yang sama di Vercel lalu redeploy.
 
-Server Action mengirim nama pengirim anonim, jenis tanggapan, isi tanggapan, sumber halaman, dan waktu kirim ke Formspree. Endpoint divalidasi agar hanya menerima host resmi `formspree.io` dengan HTTPS. Jika `FORMSPREE_ENDPOINT` kosong atau tidak valid, form menampilkan pesan bahwa kotak saran belum aktif.
+Server Action mengirim jenis tanggapan, isi tanggapan, sumber halaman, dan waktu kirim ke Formspree. Endpoint divalidasi agar hanya menerima host resmi `formspree.io` dengan HTTPS. Jika `FORMSPREE_ENDPOINT` kosong atau tidak valid, form menampilkan pesan bahwa kotak saran belum aktif.
 
 ## Skrip
 
@@ -159,8 +171,10 @@ Server Action mengirim nama pengirim anonim, jenis tanggapan, isi tanggapan, sum
 
 ## Keamanan
 
-- Aplikasi tidak memiliki registrasi, login, session, atau kata sandi. Halaman dan aksi publik dapat diakses siapa pun.
-- Panel `/admin` sengaja tidak ditautkan di navigasi publik, tetapi URL-nya terbuka untuk siapa pun yang mengetahui alamatnya. Jangan simpan data sensitif di panel ini.
+- Semua halaman publik (`/`, `/about`, `/dashboard`, `/projects/[slug]`, `/profil-kelas`, `/laporan-pkl`) dapat diakses tanpa login.
+- Tidak ada registrasi akun pengunjung. Login hanya untuk `ADMIN` dan tidak ditautkan di navigasi publik; buka `/login` secara langsung.
+- Panel `/admin` dijaga oleh `requireAdmin()` dan proxy. Akun non-admin ditolak meskipun berhasil login.
+- Login admin memakai session opaq server-side, cookie `__Host-` di production, rate limit per identifier/IP, dan password Argon2id.
 - Semua Server Action memvalidasi input dengan Zod dan memeriksa origin lewat `assertSameOrigin()`.
 - Aksi unggah/hapus gambar juga memakai pemeriksaan origin yang sama.
 - Upload memeriksa MIME, magic byte, ekstensi, dan ukuran.
@@ -181,20 +195,21 @@ Jika membuka dev server dari perangkat lain di jaringan lokal dan muncul peringa
 
 ## Deployment
 
-Target: Vercel untuk aplikasi, MySQL hosted (misalnya Railway) untuk database, dan Vercel Blob untuk gambar.
+Target: Vercel untuk aplikasi, MySQL hosted (misalnya TiDB Cloud atau Railway) untuk database, dan Vercel Blob untuk gambar.
 
 1. Buat database MySQL dan salin connection string ke `DATABASE_URL`. Untuk provider yang memerlukan TLS, tambahkan `sslaccept=strict`.
 2. Set `APP_URL` ke domain production `https://...`.
-3. Buat Vercel Blob store dan set `BLOB_READ_WRITE_TOKEN`.
-4. Buat form Formspree dan set `FORMSPREE_ENDPOINT` ke endpoint form tersebut.
-5. Set `PREVIEW_ALLOWED_HOSTS` sesuai domain preview yang diizinkan.
-6. Jalankan migrasi production. Migrasi `20261121100000_project_student_attribution` menambahkan relasi pembuat/anggota project ke `student_profiles` dan mengisi data lama berdasarkan nama:
+3. Set `AUTH_SECRET` ke string acak minimal 32 karakter, misalnya hasil `openssl rand -base64 32`.
+4. Buat Vercel Blob store dan set `BLOB_READ_WRITE_TOKEN`.
+5. Buat form Formspree dan set `FORMSPREE_ENDPOINT` ke endpoint form tersebut.
+6. Set `PREVIEW_ALLOWED_HOSTS` sesuai domain preview yang diizinkan.
+7. Jalankan migrasi production. Migrasi `20261121100000_project_student_attribution` menambahkan relasi pembuat/anggota project ke `student_profiles` dan mengisi data lama berdasarkan nama:
 
    ```bash
    npm run db:deploy
    ```
 
-7. Jalankan seed jika ingin membuat data awal:
+8. Jalankan seed jika ingin membuat data awal:
 
    ```bash
    npm run db:seed
@@ -202,7 +217,18 @@ Target: Vercel untuk aplikasi, MySQL hosted (misalnya Railway) untuk database, d
 
    Set `SEED_DEMO_DATA="false"` di production. Seed bersifat idempotent, tetapi tetap tinjau data yang dibuat.
 
-8. Deploy ke Vercel. Pastikan environment variable di atas tersedia di environment production.
+9. Deploy ke Vercel. Pastikan environment variable di atas tersedia di environment production. Pilih region fungsi yang dekat dengan database (misalnya `sin1` untuk TiDB Cloud Singapore) agar latensi dan timeout koneksi berkurang.
+
+### Troubleshooting koneksi database
+
+Jika log production menampilkan `P2039` atau `pool failed to retrieve a connection from pool`:
+
+- Periksa host di `DATABASE_URL`. Untuk TiDB Cloud, host berbentuk `gateway01.<region>.prod.aws.tidbcloud.com`; host yang salah akan gagal resolve (`ENOTFOUND`).
+- Jika `DATABASE_URL` tidak bisa diedit (secret write-only), set `DATABASE_HOST_OVERRIDE` ke host yang benar lalu redeploy. Kredensial dan nama database tetap dibaca dari `DATABASE_URL`.
+- Pastikan password tidak kosong dan karakter khusus sudah di-URL-encode.
+- Pastikan database hosted memakai `?sslaccept=strict` (atau parameter TLS lain yang didukung).
+- Periksa `DATABASE_CONNECTION_LIMIT`. Default `3` cocok untuk serverless; jangan melebihi batas koneksi database.
+- Log `[db] MariaDB error (...)` sekarang menampilkan kode driver (misalnya `ENOTFOUND`, `ECONNREFUSED`, `ER_ACCESS_DENIED_ERROR`) tanpa membocorkan kredensial.
 
 ## Pengujian
 
@@ -210,16 +236,16 @@ Status terakhir:
 
 | Perintah | Hasil |
 | --- | --- |
-| `npm run test` | 9 file, 133 test, semua lulus. |
+| `npm run test` | 14 file, 178 test, semua lulus. |
 | `npm run typecheck` | Lulus. |
 | `npm run lint` | Lulus. |
 | `npm run build` | Lulus; semua rute terkompilasi, termasuk static icon, robots, sitemap, manifest, dan opengraph-image. |
 
 CI GitHub Actions tersedia di `.github/workflows/ci.yml`. Workflow menjalankan MySQL service, migrasi, typecheck, lint, unit test, dan production build. Workflow belum dijalankan di GitHub pada environment ini.
 
-Smoke test memverifikasi route publik `200`, `/does-not-exist` `404` dengan CSP nonce, dan security headers lengkap. `/`, `/dashboard`, `/projects/[slug]`, `/profil-kelas`, `/laporan-pkl`, dan `/admin` dapat dibuka tanpa login.
+Smoke test memverifikasi route publik `200`, `/does-not-exist` `404` dengan CSP nonce, dan security headers lengkap. `/`, `/about`, `/dashboard`, `/projects/[slug]`, `/profil-kelas`, dan `/laporan-pkl` terbuka untuk publik; hanya `/admin` yang mengarahkan pengunjung tanpa sesi ke `/login`.
 
-QA manual yang perlu diverifikasi: CRUD project dengan pembuat/anggota dari profil kelas, dialog hapus, CRUD kategori/teknologi, tinjauan laporan PKL, hapus laporan, simpan profil kelas, CRUD profil siswa, tautan sosial siswa dinamis (tambah/hapus URL), overlay sosial, modal profil, keyboard focus, dan pengiriman kotak saran anonim.
+QA manual yang perlu diverifikasi: CRUD project dengan pembuat/anggota dari profil kelas, dialog hapus, CRUD kategori/teknologi, tinjauan laporan PKL, hapus laporan, simpan profil kelas, CRUD profil siswa, tautan sosial siswa dinamis (tambah/hapus URL), overlay sosial, modal profil, keyboard focus, dan pengiriman kotak saran tanpa login.
 
 Lighthouse untuk beranda, Tentang, galeri, profil kelas, detail proyek, dan admin profil kelas menghasilkan Accessibility `1`, Best Practices `1`, dan SEO `1` tanpa failure. Production smoke test juga memverifikasi service worker aktif, cache offline terisi, metadata OpenGraph/Twitter, CSP nonce, dan service worker yang tidak menyimpan HTML privat.
 
