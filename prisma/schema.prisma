@@ -232,3 +232,16 @@ model StudentProfile {
   @@index([sortOrder, name])
   @@map("student_profiles")
 }
+
+model ClassGalleryPhoto {
+  id           String   @id @default(cuid()) @db.VarChar(30)
+  imagePath    String   @map("image_path") @db.VarChar(2048)
+  description  String   @db.VarChar(280)
+  activityDate DateTime @map("activity_date") @db.Date
+
+  createdAt DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.DateTime(3)
+
+  @@index([activityDate, createdAt, id])
+  @@map("class_gallery_photos")
+}
