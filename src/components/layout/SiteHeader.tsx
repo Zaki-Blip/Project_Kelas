@@ -33,6 +33,12 @@ export async function SiteHeader() {
         path.startsWith("/projects/"),
     },
     {
+      href: "/galeri-kelas",
+      label: "Galeri Kelas",
+      isActive: (path) =>
+        path === "/galeri-kelas" || path.startsWith("/galeri-kelas/"),
+    },
+    {
       href: "/profil-kelas",
       label: "Profil Kelas",
       isActive: (path) =>

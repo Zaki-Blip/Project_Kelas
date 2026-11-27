@@ -26,6 +26,7 @@ export async function SiteFooter() {
         <nav className={styles.nav} aria-label="Navigasi footer">
           <Link href="/">Beranda</Link>
           <Link href="/dashboard">Galeri</Link>
+          <Link href="/galeri-kelas">Galeri Kelas</Link>
           <Link href="/profil-kelas">Profil Kelas</Link>
           <Link href="/laporan-pkl">Laporan PKL</Link>
           {isAdmin ? <Link href="/admin">Admin</Link> : null}

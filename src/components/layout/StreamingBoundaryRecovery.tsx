@@ -58,7 +58,9 @@ function isRecoverablePath(pathname: string): boolean {
     pathname === "/laporan-pkl" ||
     pathname.startsWith("/laporan-pkl/") ||
     pathname === "/profil-kelas" ||
-    pathname.startsWith("/profil-kelas/")
+    pathname.startsWith("/profil-kelas/") ||
+    pathname === "/galeri-kelas" ||
+    pathname.startsWith("/galeri-kelas/")
   );
 }
 
