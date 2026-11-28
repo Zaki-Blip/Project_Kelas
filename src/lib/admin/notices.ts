@@ -47,6 +47,22 @@ const notices: Record<string, AdminNoticeData> = {
     kind: "error",
     message: "Profil siswa tidak ditemukan.",
   },
+  "gallery-created": {
+    kind: "success",
+    message: "Foto berhasil ditambahkan.",
+  },
+  "gallery-updated": {
+    kind: "success",
+    message: "Perubahan foto berhasil disimpan.",
+  },
+  "gallery-deleted": {
+    kind: "success",
+    message: "Foto berhasil dihapus.",
+  },
+  "gallery-not-found": {
+    kind: "error",
+    message: "Foto tidak ditemukan.",
+  },
   "not-found": { kind: "error", message: "Project tidak ditemukan." },
   invalid: {
     kind: "error",

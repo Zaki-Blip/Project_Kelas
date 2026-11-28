@@ -1,0 +1,192 @@
+.wrapper {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.fileButton {
+  position: relative;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px;
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--color-yellow);
+  box-shadow: var(--shadow-hover);
+  cursor: pointer;
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  transition:
+    box-shadow var(--transition),
+    transform var(--transition);
+}
+
+.fileButton:hover {
+  box-shadow: var(--shadow);
+  transform: translate(2px, 2px);
+}
+
+.fileButton:focus-within {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.fileButtonDisabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.fileButtonDisabled:hover {
+  box-shadow: var(--shadow-hover);
+  transform: none;
+}
+
+.fileInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+}
+
+.clearButton,
+.resetButton {
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--color-danger);
+  cursor: pointer;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.resetButton {
+  color: var(--color-ink);
+}
+
+.clearButton:focus-visible,
+.resetButton:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.clearButton:disabled,
+.resetButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.fileName {
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--color-muted);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hint {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.error {
+  color: var(--color-danger);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.editor {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.cropArea {
+  position: relative;
+  width: 100%;
+  height: clamp(260px, 52vh, 440px);
+  overflow: hidden;
+  border: var(--border);
+  border-radius: var(--radius);
+  background: #111;
+  box-shadow: var(--shadow-hover);
+}
+
+.zoomRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.zoomLabel {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.zoomRange {
+  flex: 1 1 160px;
+  min-width: 120px;
+  accent-color: var(--color-blue);
+}
+
+.zoomValue {
+  min-width: 4ch;
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: right;
+}
+
+.previewBlock,
+.existing {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.previewLabel {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.previewFrame,
+.existingFrame {
+  position: relative;
+  display: grid;
+  width: min(100%, 320px);
+  aspect-ratio: 4 / 3;
+  place-items: center;
+  overflow: hidden;
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+}
+
+.previewImage,
+.existingImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.previewPlaceholder,
+.empty {
+  padding: var(--space-3);
+  color: var(--color-muted);
+  font-size: 13px;
+  text-align: center;
+}

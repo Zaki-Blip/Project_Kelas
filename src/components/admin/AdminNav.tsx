@@ -31,6 +31,11 @@ const navItems = [
     isActive: (pathname: string) => pathname.startsWith("/admin/profil-kelas"),
   },
   {
+    href: "/admin/galeri-kelas",
+    label: "Galeri Kelas",
+    isActive: (pathname: string) => pathname.startsWith("/admin/galeri-kelas"),
+  },
+  {
     href: "/",
     label: "Lihat Situs",
     isActive: () => false,
