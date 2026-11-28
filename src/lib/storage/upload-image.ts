@@ -29,6 +29,19 @@ export function parseUploadScope(value: FormDataEntryValue | null): UploadScope 
   return value === "profiles" || value === "gallery" ? value : "projects";
 }
 
+/** Validates the browser-declared type and size before reading the file bytes. */
+export function validateImageFile(file: File): string | null {
+  if (!(file instanceof File)) {
+    return INVALID_IMAGE_ERROR;
+  }
+
+  if (file.size <= 0 || file.size > MAX_IMAGE_BYTES || !ALLOWED_IMAGE_MIME.has(file.type)) {
+    return INVALID_IMAGE_ERROR;
+  }
+
+  return null;
+}
+
 function extensionFor(type: RasterImageType): string {
   return IMAGE_EXTENSION[type];
 }
@@ -53,8 +66,10 @@ export async function storeValidatedImage(
     return { ok: false, error: INVALID_IMAGE_ERROR };
   }
 
-  if (file.size <= 0 || file.size > MAX_IMAGE_BYTES || !ALLOWED_IMAGE_MIME.has(file.type)) {
-    return { ok: false, error: INVALID_IMAGE_ERROR };
+  const validation = validateImageFile(file);
+
+  if (validation) {
+    return { ok: false, error: validation };
   }
 
   try {

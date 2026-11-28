@@ -1,6 +1,6 @@
 # KaryaKelas
 
-Katalog karya siswa untuk melihat, mencari, dan mencoba proyek kelas. Aplikasi ini juga menyediakan panel pengelola untuk CRUD project, kategori, teknologi, laporan PKL, serta profil kelas dan galeri foto siswa.
+Katalog karya siswa untuk melihat, mencari, dan mencoba proyek kelas. Aplikasi ini juga menyediakan panel pengelola untuk CRUD project, kategori, teknologi, laporan PKL, serta profil kelas, galeri foto siswa, dan Galeri Kelas.
 
 ## Fitur
 
@@ -11,7 +11,8 @@ Katalog karya siswa untuk melihat, mencari, dan mencoba proyek kelas. Aplikasi i
 - Detail project terbuka untuk publik; live preview memakai iframe yang di-sandbox dan dibatasi host allowlist.
 - Pembuat dan anggota project dipilih dari nama-nama anggota pada profil kelas.
 - Halaman `/profil-kelas` dengan identitas kelas, galeri foto siswa, overlay tautan sosial siswa, dan modal profil.
-- Panel `/admin` untuk CRUD project, kategori, teknologi, laporan PKL, serta profil kelas dan siswa.
+- Halaman `/galeri-kelas` berisi grid foto kegiatan kelas dengan urutan tanggal terbaru, paginasi, dan lightbox aksesibel (tombol sebelumnya/berikutnya, tombol panah, Escape, focus trap, serta fokus kembali ke foto asal).
+- Panel `/admin` untuk CRUD project, kategori, teknologi, laporan PKL, serta profil kelas, siswa, dan Galeri Kelas.
 - Halaman `/laporan-pkl` dengan status **Coming Soon**; pengumpulan laporan dibuka 1 bulan sebelum masa PKL selesai.
 - Halaman `/admin/laporan-pkl` untuk admin meninjau, memberi catatan, dan menghapus laporan.
 - Kotak saran di beranda untuk semua pengunjung tanpa akun, terhubung ke Formspree.
@@ -22,6 +23,7 @@ Katalog karya siswa untuk melihat, mencari, dan mencoba proyek kelas. Aplikasi i
 - Optimasi gambar modern Next.js dengan format AVIF & WebP otomatis, `sizes` eksplisit, lazy loading, dan cache headers statis.
 - Loading skeleton dengan `aria-busy` dan live-region `visuallyHidden`, tab order galeri yang konsisten, dialog profil/hapus dengan focus trap dan focus return, serta navigasi aktif `aria-current`.
 - Soft Neobrutalism dengan CSS Modules dan CSS variables, tanpa Tailwind, dengan kontras teks/badge yang diuji WCAG AA dan mode cetak (`@media print`) untuk proyek, profil kelas, galeri siswa, dan laporan PKL.
+- Cropper khusus admin dengan grid 3×3, geser, zoom, reset, dan pratinjau. Hasil crop diproses di browser menjadi 4:3 1600×1200 (WebP, JPEG sebagai fallback); foto asli tidak pernah diunggah.
 
 ## Stack
 
@@ -29,6 +31,7 @@ Katalog karya siswa untuk melihat, mencari, dan mencoba proyek kelas. Aplikasi i
 - React `19.3.0`.
 - Prisma `7.10.1` dengan MySQL dan `@prisma/adapter-mariadb`.
 - Zod `4.6.7` untuk validasi input.
+- `react-easy-crop` `6.2.5` untuk cropper 4:3 khusus admin.
 - `@node-rs/argon2` untuk hashing password.
 - Vercel Blob untuk penyimpanan gambar.
 - Vitest `5.1.0` untuk unit test.
@@ -169,6 +172,16 @@ Server Action mengirim jenis tanggapan, isi tanggapan, sumber halaman, dan waktu
 - Profil siswa punya urutan tampil dan status visibilitas. Profil yang disembunyikan tetap tersimpan tetapi tidak muncul di halaman publik.
 - Foto siswa wajib diunggah. Foto kelas opsional. Keduanya memakai pipeline upload yang sama dengan project dan disimpan di folder Blob `profiles/`.
 
+## Alur galeri kelas
+
+- `/galeri-kelas` terbuka untuk publik dan menampilkan grid foto kegiatan kelas, 12 foto per halaman, diurutkan berdasarkan tanggal kegiatan terbaru lalu waktu dibuat.
+- Klik atau tekan foto untuk membuka lightbox berisi foto, deskripsi, dan tanggal kegiatan. Lightbox mendukung tombol tutup, Escape, klik backdrop, tombol sebelumnya/berikutnya, serta tombol panah kiri/kanan dan Home/End; fokus kembali ke foto asal saat ditutup.
+- Deskripsi foto dipakai sebagai teks alternatif gambar. Semua gambar memakai `width`/`height` eksplisit dan `next/image` dengan domain Vercel Blob yang sudah diizinkan.
+- Admin mengelola foto di `/admin/galeri-kelas`, menambah lewat `/admin/galeri-kelas/new`, dan mengubah lewat `/admin/galeri-kelas/[id]/edit`. Hapus foto memakai dialog konfirmasi.
+- Form admin memakai cropper khusus admin: pilih foto, atur area dengan grid 3×3, geser, zoom, reset, dan lihat pratinjau. Hasil crop 4:3 1600×1200 diproses di canvas browser menjadi WebP (JPEG jika browser tidak mendukung) dan hanya file hasil crop yang dikirim ke Server Action.
+- Server memvalidasi MIME, magic byte, ekstensi, dan ukuran file sebelum menyimpannya ke folder Blob `gallery/`. Jika penyimpanan database gagal, blob baru dihapus; saat foto diganti atau dihapus, blob lama ikut dibersihkan.
+- Migrasi `20261127120000_add_class_gallery` hanya membuat tabel baru `class_gallery_photos` dan indeksnya; tidak mengubah tabel atau data lama.
+
 ## Keamanan
 
 - Semua halaman publik (`/`, `/about`, `/dashboard`, `/projects/[slug]`, `/profil-kelas`, `/laporan-pkl`) dapat diakses tanpa login.
@@ -179,6 +192,8 @@ Server Action mengirim jenis tanggapan, isi tanggapan, sumber halaman, dan waktu
 - Aksi unggah/hapus gambar juga memakai pemeriksaan origin yang sama.
 - Upload memeriksa MIME, magic byte, ekstensi, dan ukuran.
 - Foto profil hanya menerima aset seed di allowlist atau URL Vercel Blob HTTPS.
+- Foto Galeri Kelas hanya menerima hasil crop dari form admin; file asli tidak pernah diunggah. URL yang disimpan juga dibatasi ke aset seed atau Vercel Blob HTTPS.
+- Aksi galeri memakai Server Action khusus admin dengan pemeriksaan sesi, origin, validasi Zod, rollback blob, pembersihan blob saat hapus, dan revalidasi cache tag `gallery`.
 - Tautan sosial siswa menerima host HTTPS apa pun tanpa kredensial, port khusus, atau host lokal. Setiap baris URL divalidasi dan dinormalisasi sebelum disimpan.
 - CSP per-request dengan nonce, `strict-dynamic`, `unsafe-eval` hanya di development, security headers, dan allowlist `next/image`.
 - Service worker hanya menyimpan aset statis dan halaman offline; HTML privat dan request non-GET tidak di-cache.
@@ -203,11 +218,15 @@ Target: Vercel untuk aplikasi, MySQL hosted (misalnya TiDB Cloud atau Railway) u
 4. Buat Vercel Blob store dan set `BLOB_READ_WRITE_TOKEN`.
 5. Buat form Formspree dan set `FORMSPREE_ENDPOINT` ke endpoint form tersebut.
 6. Set `PREVIEW_ALLOWED_HOSTS` sesuai domain preview yang diizinkan.
-7. Jalankan migrasi production. Migrasi `20261121100000_project_student_attribution` menambahkan relasi pembuat/anggota project ke `student_profiles` dan mengisi data lama berdasarkan nama:
+7. Jalankan migrasi production. Dua migrasi terbaru bersifat aditif:
+   - `20261121100000_project_student_attribution` menambahkan relasi pembuat/anggota project ke `student_profiles` dan mengisi data lama berdasarkan nama.
+   - `20261127120000_add_class_gallery` membuat tabel `class_gallery_photos` beserta indeksnya untuk Galeri Kelas.
 
    ```bash
    npm run db:deploy
    ```
+
+   Perintah ini menerapkan semua migrasi yang belum tercatat. Tinjau dulu database target sebelum menjalankannya; jangan arahkan `DATABASE_URL` ke production saat hanya ingin menguji secara lokal.
 
 8. Jalankan seed jika ingin membuat data awal:
 
@@ -236,7 +255,7 @@ Status terakhir:
 
 | Perintah | Hasil |
 | --- | --- |
-| `npm run test` | 14 file, 178 test, semua lulus. |
+| `npm run test` | 16 file, 191 test, semua lulus. |
 | `npm run typecheck` | Lulus. |
 | `npm run lint` | Lulus. |
 | `npm run build` | Lulus; semua rute terkompilasi, termasuk static icon, robots, sitemap, manifest, dan opengraph-image. |
@@ -245,7 +264,7 @@ CI GitHub Actions tersedia di `.github/workflows/ci.yml`. Workflow menjalankan M
 
 Smoke test memverifikasi route publik `200`, `/does-not-exist` `404` dengan CSP nonce, dan security headers lengkap. `/`, `/about`, `/dashboard`, `/projects/[slug]`, `/profil-kelas`, dan `/laporan-pkl` terbuka untuk publik; hanya `/admin` yang mengarahkan pengunjung tanpa sesi ke `/login`.
 
-QA manual yang perlu diverifikasi: CRUD project dengan pembuat/anggota dari profil kelas, dialog hapus, CRUD kategori/teknologi, tinjauan laporan PKL, hapus laporan, simpan profil kelas, CRUD profil siswa, tautan sosial siswa dinamis (tambah/hapus URL), overlay sosial, modal profil, keyboard focus, dan pengiriman kotak saran tanpa login.
+QA manual yang perlu diverifikasi: CRUD project dengan pembuat/anggota dari profil kelas, dialog hapus, CRUD kategori/teknologi, tinjauan laporan PKL, hapus laporan, simpan profil kelas, CRUD profil siswa, tautan sosial siswa dinamis (tambah/hapus URL), overlay sosial, modal profil, keyboard focus, pengiriman kotak saran tanpa login, serta CRUD Galeri Kelas dengan cropper 4:3 dan lightbox publik.
 
 Lighthouse untuk beranda, Tentang, galeri, profil kelas, detail proyek, dan admin profil kelas menghasilkan Accessibility `1`, Best Practices `1`, dan SEO `1` tanpa failure. Production smoke test juga memverifikasi service worker aktif, cache offline terisi, metadata OpenGraph/Twitter, CSP nonce, dan service worker yang tidak menyimpan HTML privat.
 
@@ -257,6 +276,7 @@ Detail audit dan laporan peningkatan tersedia di:
 Belum diverifikasi karena keterbatasan environment:
 
 - Upload Vercel Blob nyata dengan token valid.
+- Uji runtime Galeri Kelas (halaman publik, lightbox, dan cropper admin) dengan database. Migrasi `20261127120000_add_class_gallery` belum diterapkan pada environment ini karena `.env` menunjuk ke TiDB production; lihat langkah deployment di atas.
 - Host preview production di `PREVIEW_ALLOWED_HOSTS`.
 - Navigasi offline nyata dengan network throttling; cache service worker dan `/offline.html` sudah terverifikasi.
 - E2E browser test otomatis dan integration test MySQL.
