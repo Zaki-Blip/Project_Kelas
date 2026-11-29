@@ -6,7 +6,7 @@ import styles from "./profil-kelas.module.css";
 export default function ClassProfileLoading() {
   return (
     <>
-      <LoadingStatus label="Memuat profil kelas…" />
+      <LoadingStatus label="Memuat profil…" />
       <section className={cn("container", styles.page)} aria-busy="true">
         <nav className={styles.backNav} aria-hidden="true">
           <Skeleton style={{ width: 140, height: 24, borderRadius: "var(--radius-sm)" }} />

@@ -19,23 +19,6 @@
   font-weight: 700;
 }
 
-.brandMark {
-  display: grid;
-  width: 36px;
-  height: 36px;
-  place-items: center;
-  border: var(--border);
-  border-radius: var(--radius);
-  background: var(--color-yellow);
-  box-shadow: var(--shadow-hover);
-  font-family: var(--font-heading);
-  line-height: 1;
-}
-
-.brandMark::before {
-  content: "K";
-}
-
 .main {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

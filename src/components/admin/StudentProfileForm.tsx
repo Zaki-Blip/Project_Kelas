@@ -292,7 +292,7 @@ export function StudentProfileForm({
                 aria-invalid={errors?.isVisible?.[0] ? true : undefined}
               />
               <span>
-                <strong>Tampilkan di halaman profil kelas</strong>
+                <strong>Tampilkan di halaman profil</strong>
                 <small>
                   Jika dimatikan, profil tetap tersimpan tetapi tidak tampil untuk
                   pengunjung.

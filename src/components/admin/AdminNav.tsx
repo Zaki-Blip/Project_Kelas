@@ -5,20 +5,9 @@ import styles from "./AdminNav.module.css";
 
 const navItems = [
   {
-    href: "/admin",
-    label: "Kelola Project",
-    isActive: (pathname: string) =>
-      pathname === "/admin" || pathname.startsWith("/admin/projects"),
-  },
-  {
-    href: "/admin/categories",
-    label: "Kategori",
-    isActive: (pathname: string) => pathname.startsWith("/admin/categories"),
-  },
-  {
-    href: "/admin/technologies",
-    label: "Teknologi",
-    isActive: (pathname: string) => pathname.startsWith("/admin/technologies"),
+    href: "/admin/memory-kelas",
+    label: "Memory",
+    isActive: (pathname: string) => pathname.startsWith("/admin/memory-kelas"),
   },
   {
     href: "/admin/laporan-pkl",
@@ -27,13 +16,8 @@ const navItems = [
   },
   {
     href: "/admin/profil-kelas",
-    label: "Profil Kelas",
+    label: "Profil",
     isActive: (pathname: string) => pathname.startsWith("/admin/profil-kelas"),
-  },
-  {
-    href: "/admin/galeri-kelas",
-    label: "Galeri Kelas",
-    isActive: (pathname: string) => pathname.startsWith("/admin/galeri-kelas"),
   },
   {
     href: "/",

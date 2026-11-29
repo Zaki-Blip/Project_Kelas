@@ -24,7 +24,7 @@ const dmSans = DM_Sans({
 export const metadata: Metadata = {
   metadataBase: SITE_URL,
   title: {
-    default: "KaryaKelas — Katalog Karya Kelas",
+    default: "KaryaKelas — Memory",
     template: "%s — KaryaKelas",
   },
   description: SITE_DESCRIPTION,
@@ -39,23 +39,23 @@ export const metadata: Metadata = {
     address: false,
   },
   keywords: [
-    "karya kelas",
-    "katalog proyek",
-    "portfolio siswa",
-    "rpl",
+    "memory",
+    "kenangan kelas",
+    "video kenangan",
+    "xii rpl 1",
     "smk",
-    "web development",
   ],
   icons: {
     icon: [
-      { url: "/icon.svg", type: "image/svg+xml" },
-      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+      { url: "/icon.svg?v=2", type: "image/svg+xml" },
+      { url: "/icons/icon-32.png?v=2", sizes: "32x32", type: "image/png" },
+      { url: "/icons/icon-192.png?v=2", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png?v=2", sizes: "512x512", type: "image/png" },
     ],
-    shortcut: "/icon.svg",
+    shortcut: "/favicon.ico?v=2",
     apple: [
       {
-        url: "/icons/apple-touch-icon.png",
+        url: "/icons/apple-touch-icon.png?v=2",
         sizes: "180x180",
         type: "image/png",
       },
@@ -67,16 +67,16 @@ export const metadata: Metadata = {
     locale: "id_ID",
     url: "/",
     siteName: SITE_NAME,
-    title: "KaryaKelas — Katalog Karya Kelas",
+    title: "KaryaKelas — Memory",
     description:
-      "Katalog proyek hasil karya siswa XII RPL 1: temukan karya, lihat profil kelas, dan coba pratinjau langsung.",
+      "Foto dan video kenangan kelas XII RPL 1.",
     images: [DEFAULT_OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
-    title: "KaryaKelas — Katalog Karya Kelas",
+    title: "KaryaKelas — Memory",
     description:
-      "Katalog proyek hasil karya siswa XII RPL 1: temukan karya, lihat profil kelas, dan coba pratinjau langsung.",
+      "Foto dan video kenangan kelas XII RPL 1.",
     images: [DEFAULT_OG_IMAGE],
   },
   appleWebApp: {

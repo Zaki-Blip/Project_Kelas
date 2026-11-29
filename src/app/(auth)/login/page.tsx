@@ -42,8 +42,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
       <p className={styles.eyebrow}>Admin</p>
       <h1 className={styles.title}>Masuk Admin</h1>
       <p className={styles.text}>
-        Halaman ini khusus pengelola KaryaKelas. Pengunjung tidak perlu masuk
-        untuk melihat galeri, profil kelas, dan detail proyek.
+        Halaman ini khusus pengelola. Pengunjung tidak perlu masuk untuk melihat
+        Memory dan Profil.
       </p>
       <LoginForm nextPath={nextPath} notice={notice} />
     </section>

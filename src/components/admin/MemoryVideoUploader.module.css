@@ -1,0 +1,275 @@
+.uploader {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.fileButton {
+  position: relative;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px;
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--color-yellow);
+  box-shadow: var(--shadow-hover);
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    box-shadow var(--transition),
+    transform var(--transition);
+}
+
+.fileButton:hover {
+  box-shadow: var(--shadow);
+  transform: translate(2px, 2px);
+}
+
+.fileButton:focus-within {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.fileButtonDisabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.fileInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+}
+
+.clearButton,
+.cancelButton,
+.retryLink {
+  border: 0;
+  background: transparent;
+  color: var(--color-danger);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.clearButton {
+  min-height: 44px;
+  padding: 6px 10px;
+}
+
+.clearButton:disabled {
+  color: var(--color-muted);
+  cursor: not-allowed;
+  text-decoration: none;
+}
+
+.fileName {
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--color-muted);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hint {
+  max-width: 70ch;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.existing {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 480px;
+}
+
+.posterImage {
+  width: 100%;
+  height: auto;
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--color-skeleton);
+}
+
+.captureVideo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.posterBlock {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.posterPreview {
+  display: grid;
+  width: min(100%, 480px);
+  aspect-ratio: 16 / 9;
+  place-items: center;
+  overflow: hidden;
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--color-skeleton);
+}
+
+.posterPlaceholder {
+  padding: var(--space-3);
+  color: var(--color-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.posterControls {
+  display: grid;
+  gap: 6px;
+  max-width: 480px;
+}
+
+.sliderLabel {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.frameTime {
+  color: var(--color-muted);
+  font-family: var(--font-heading);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.slider {
+  width: 100%;
+  min-height: 32px;
+  accent-color: var(--color-blue);
+}
+
+.slider:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.uploadRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.uploadButton {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px;
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--color-blue);
+  color: #ffffff;
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: var(--shadow-hover);
+  cursor: pointer;
+  transition:
+    box-shadow var(--transition),
+    transform var(--transition);
+}
+
+.uploadButton:hover:not(:disabled) {
+  box-shadow: var(--shadow);
+  transform: translate(2px, 2px);
+}
+
+.uploadButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.uploadButton:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.progressBlock {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 480px;
+}
+
+.progressTrack {
+  height: 14px;
+  overflow: hidden;
+  border: var(--border);
+  border-radius: 999px;
+  background: var(--color-bg);
+}
+
+.progressTrack span {
+  display: block;
+  height: 100%;
+  background: var(--color-blue);
+  transition: width 120ms linear;
+}
+
+.progressRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.progressRow .cancelButton {
+  min-height: 40px;
+  padding: 6px 10px;
+}
+
+.success {
+  padding: 9px 11px;
+  border: 2px solid var(--color-success);
+  border-radius: var(--radius-sm);
+  background: var(--color-success-bg);
+  color: var(--color-success);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.error {
+  padding: 9px 11px;
+  border: 2px solid var(--color-danger);
+  border-radius: var(--radius-sm);
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.retryLink {
+  min-height: 32px;
+  color: var(--color-danger);
+}

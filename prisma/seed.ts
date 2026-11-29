@@ -2,6 +2,7 @@ import "dotenv/config";
 
 import { hash } from "@node-rs/argon2";
 import {
+  MemoryType,
   PklStatus,
   PrismaClient,
   ProjectStatus,
@@ -643,9 +644,87 @@ async function main() {
     });
   }
 
+  // Demo Memory Kelas photos only. No demo videos: video upload requires a real
+  // Vercel Blob object, so seeding a URL would create a broken player.
+  const demoMemories = [
+    {
+      id: "demo-memory-class-meeting",
+      title: "Class Meeting",
+      caption: "Kebersamaan kelas di lapangan saat class meeting.",
+      takenAt: "2026-11-20",
+      mediaUrl: "/seed/memories/class-meeting.webp",
+      sortOrder: 1,
+    },
+    {
+      id: "demo-memory-belajar-bersama",
+      title: "Belajar Bersama",
+      caption: "Diskusi kelompok sebelum menyusun project kelas.",
+      takenAt: "2026-11-14",
+      mediaUrl: "/seed/memories/belajar-bersama.webp",
+      sortOrder: 2,
+    },
+    {
+      id: "demo-memory-foto-kelas",
+      title: "Foto Kelas",
+      caption: "Satu frame untuk XII RPL 1.",
+      takenAt: "2026-11-08",
+      mediaUrl: "/seed/memories/foto-kelas.webp",
+      sortOrder: 3,
+    },
+    {
+      id: "demo-memory-kegiatan-pramuka",
+      title: "Kegiatan Pramuka",
+      caption: "Baris rapi dan semangat baru di kegiatan Pramuka.",
+      takenAt: "2026-10-28",
+      mediaUrl: "/seed/memories/kegiatan-pramuka.webp",
+      sortOrder: 4,
+    },
+    {
+      id: "demo-memory-pentas-seni",
+      title: "Pentas Seni",
+      caption: "Tampil percaya diri di panggung pentas seni.",
+      takenAt: "2026-10-18",
+      mediaUrl: "/seed/memories/pentas-seni.webp",
+      sortOrder: 5,
+    },
+    {
+      id: "demo-memory-perpisahan",
+      title: "Perpisahan",
+      caption: "Cerita kelas yang akan kami ingat.",
+      takenAt: "2026-10-06",
+      mediaUrl: "/seed/memories/perpisahan.webp",
+      sortOrder: 6,
+    },
+  ];
+
+  for (const memory of demoMemories) {
+    const data = {
+      type: MemoryType.IMAGE,
+      title: memory.title,
+      caption: memory.caption,
+      takenAt: new Date(`${memory.takenAt}T00:00:00.000Z`),
+      mediaUrl: memory.mediaUrl,
+      posterUrl: null,
+      width: 1600,
+      height: 1200,
+      durationSeconds: null,
+      mimeType: "image/webp",
+      sizeBytes: null,
+      isPublished: true,
+      sortOrder: memory.sortOrder,
+    };
+
+    await prisma.classMemory.upsert({
+      where: { id: memory.id },
+      create: { id: memory.id, ...data },
+      update: data,
+    });
+  }
+
   console.log(`${demoProjects.length} demo projects ready.`);
   console.log(`${demoPklSubmissions.length} demo PKL submissions ready.`);
   console.log(`1 class profile and ${demoStudentProfiles.length} student profiles ready.`);
+  console.log(`${demoMemories.length} demo memories ready.`);
 }
 
 main()

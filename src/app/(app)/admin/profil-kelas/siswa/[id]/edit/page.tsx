@@ -51,7 +51,7 @@ export default async function EditStudentProfilePage({
   return (
     <section className={cn("container", styles.page)}>
       <div className={styles.headerText}>
-        <p className={styles.eyebrow}>Profil Kelas</p>
+        <p className={styles.eyebrow}>Profil</p>
         <h1 className={styles.title}>Edit Profil Siswa</h1>
         <p className={styles.text}>
           Perbarui foto, identitas, atau tautan sosial {student.name}.

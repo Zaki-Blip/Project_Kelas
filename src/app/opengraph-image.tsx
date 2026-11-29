@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "KaryaKelas — Katalog Karya Kelas XII RPL 1";
+export const alt = "KaryaKelas — Memory";
 export const size = {
   width: 1200,
   height: 630,
@@ -26,56 +26,47 @@ export default function OpenGraphImage() {
         <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
           <div
             style={{
-              width: "64px",
-              height: "64px",
+              width: "72px",
+              height: "72px",
               background: "#ffd83d",
-              border: "3px solid #111111",
-              borderRadius: "12px",
-              boxShadow: "4px 4px 0 #111111",
+              border: "4px solid #111111",
+              borderRadius: "14px",
+              boxShadow: "5px 5px 0 #111111",
               display: "flex",
+              flexDirection: "column",
               alignItems: "center",
               justifyContent: "center",
-              fontSize: "36px",
-              fontWeight: 800,
             }}
           >
-            K
+            <span style={{ fontSize: "27px", fontWeight: 900, lineHeight: 1 }}>XII</span>
+            <span style={{ fontSize: "13px", fontWeight: 900, lineHeight: 1, marginTop: "3px" }}>
+              RPL 1
+            </span>
           </div>
           <span
             style={{
               fontSize: "36px",
-              fontWeight: 800,
+              fontWeight: 900,
               letterSpacing: "-0.03em",
             }}
           >
             KaryaKelas
-          </span>
-          <span
-            style={{
-              marginLeft: "12px",
-              padding: "6px 16px",
-              background: "#2f5bff",
-              color: "#ffffff",
-              fontSize: "18px",
-              fontWeight: 700,
-              borderRadius: "999px",
-              border: "2px solid #111111",
-            }}
-          >
-            XII RPL 1
           </span>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
           <div
             style={{
-              fontSize: "64px",
-              fontWeight: 800,
-              lineHeight: 1.1,
-              letterSpacing: "-0.04em",
+              display: "flex",
+              flexDirection: "column",
+              fontSize: "68px",
+              fontWeight: 900,
+              lineHeight: 1.08,
+              letterSpacing: "-0.045em",
             }}
           >
-            Karya nyata, dari kelas kami.
+            <span>Kenangan kelas,</span>
+            <span>dalam satu tempat.</span>
           </div>
           <div
             style={{
@@ -85,7 +76,7 @@ export default function OpenGraphImage() {
               lineHeight: 1.4,
             }}
           >
-            Katalog proyek hasil karya siswa: temukan karya, lihat profil kelas, dan coba pratinjau langsung.
+            Foto dan video kenangan kelas XII RPL 1.
           </div>
         </div>
 
@@ -98,12 +89,12 @@ export default function OpenGraphImage() {
             paddingTop: "24px",
           }}
         >
-          <div style={{ display: "flex", gap: "32px", fontSize: "20px", fontWeight: 700 }}>
-            <span>⭐ Galeri Terkurasi</span>
-            <span>🚀 Live Preview</span>
-            <span>👥 Profil Kelas</span>
+          <div style={{ display: "flex", gap: "32px", fontSize: "20px", fontWeight: 800 }}>
+            <span>Foto</span>
+            <span>Video</span>
+            <span>Profil</span>
           </div>
-          <div style={{ fontSize: "20px", fontWeight: 700, color: "#2f5bff" }}>
+          <div style={{ fontSize: "20px", fontWeight: 900, color: "#2f5bff" }}>
             XII RPL 1
           </div>
         </div>

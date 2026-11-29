@@ -1,4 +1,5 @@
 export type RasterImageType = "jpeg" | "png" | "webp";
+export type VideoType = "mp4" | "webm";
 
 export const IMAGE_MIME: Record<RasterImageType, string> = {
   jpeg: "image/jpeg",
@@ -11,6 +12,18 @@ export const IMAGE_EXTENSION: Record<RasterImageType, string> = {
   png: "png",
   webp: "webp",
 };
+
+export const VIDEO_MIME: Record<VideoType, string> = {
+  mp4: "video/mp4",
+  webm: "video/webm",
+};
+
+export const VIDEO_EXTENSION: Record<VideoType, string> = {
+  mp4: "mp4",
+  webm: "webm",
+};
+
+export const ALLOWED_VIDEO_MIME = Object.values(VIDEO_MIME);
 
 /**
  * Detects the real image type from its leading bytes. The browser-provided
@@ -47,6 +60,37 @@ export function detectImageType(bytes: Uint8Array): RasterImageType | null {
     bytes[11] === 0x50
   ) {
     return "webp";
+  }
+
+  return null;
+}
+
+/**
+ * Detects the real video type from its leading bytes.
+ *
+ * MP4/MOV files place the `ftyp` box type at bytes 4-7. WebM (Matroska) starts
+ * with the EBML header `1A 45 DF A3`. Only 16 bytes are fetched from Blob, so
+ * this function never needs the whole file.
+ */
+export function detectVideoType(bytes: Uint8Array): VideoType | null {
+  if (
+    bytes.length >= 8 &&
+    bytes[4] === 0x66 &&
+    bytes[5] === 0x74 &&
+    bytes[6] === 0x79 &&
+    bytes[7] === 0x70
+  ) {
+    return "mp4";
+  }
+
+  if (
+    bytes.length >= 4 &&
+    bytes[0] === 0x1a &&
+    bytes[1] === 0x45 &&
+    bytes[2] === 0xdf &&
+    bytes[3] === 0xa3
+  ) {
+    return "webm";
   }
 
   return null;

@@ -14,7 +14,7 @@ import {
 import styles from "../admin.module.css";
 
 export const metadata: Metadata = {
-  title: "Profil Kelas",
+  title: "Profil",
 };
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -43,7 +43,7 @@ export default async function AdminClassProfilePage({
       <div className={styles.header}>
         <div className={styles.headerText}>
           <p className={styles.eyebrow}>Pengelola</p>
-          <h1 className={styles.title}>Profil Kelas</h1>
+          <h1 className={styles.title}>Profil</h1>
           <p className={styles.text}>
             Atur identitas kelas dan foto utama. Tambahkan profil siswa yang akan
             tampil di galeri foto kelas.
@@ -66,7 +66,7 @@ export default async function AdminClassProfilePage({
           <h2 className={styles.sectionTitle}>Profil Siswa</h2>
           <p className={styles.text}>
             Kelola foto, nama, peran, dan tautan sosial siswa. Urutan kecil tampil
-            lebih dulu di halaman profil kelas.
+            lebih dulu di halaman profil.
           </p>
         </div>
         <span className={styles.countBadge}>{students.length} siswa</span>

@@ -259,7 +259,7 @@ describe("getAdminNotice", () => {
     });
     expect(getAdminNotice("profile-updated")).toEqual({
       kind: "success",
-      message: "Profil kelas berhasil disimpan.",
+      message: "Profil berhasil disimpan.",
     });
     expect(getAdminNotice("student-created")).toEqual({
       kind: "success",

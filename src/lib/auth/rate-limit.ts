@@ -87,3 +87,45 @@ export async function clearLoginFailures(identifier: string, ip: string): Promis
   }
 }
 
+const MEMORY_UPLOAD_WINDOW_MS = 60 * 60 * 1000;
+const MEMORY_UPLOAD_LIMIT = 30;
+
+function memoryUploadKey(userId: string): string {
+  return hmac(`memory-upload:user:${userId}`);
+}
+
+/**
+ * Client video uploads are tokenized by our route handler. Count tokens per
+ * admin so a compromised session cannot mint them without bound.
+ */
+export async function isMemoryUploadRateLimited(userId: string): Promise<boolean> {
+  try {
+    const count = await prisma.authAttempt.count({
+      where: {
+        action: "MEMORY_UPLOAD",
+        keyHash: memoryUploadKey(userId),
+        createdAt: { gte: new Date(Date.now() - MEMORY_UPLOAD_WINDOW_MS) },
+      },
+    });
+
+    return count >= MEMORY_UPLOAD_LIMIT;
+  } catch (error) {
+    console.error("Memory upload rate limit check error:", error);
+
+    return false;
+  }
+}
+
+export async function recordMemoryUpload(userId: string): Promise<void> {
+  try {
+    await prisma.authAttempt.create({
+      data: {
+        action: "MEMORY_UPLOAD",
+        keyHash: memoryUploadKey(userId),
+      },
+    });
+  } catch (error) {
+    console.error("Failed to record memory upload:", error);
+  }
+}
+

@@ -1,13 +1,17 @@
 import type { MetadataRoute } from "next";
 
+const ICON_VERSION = "2";
+
+const icon = (src: string) => `${src}?v=${ICON_VERSION}`;
+
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "KaryaKelas — Katalog Karya Kelas",
+    name: "KaryaKelas — Memory",
     short_name: "KaryaKelas",
     description:
-      "Katalog proyek hasil karya siswa XII RPL 1: temukan karya, lihat profil kelas, dan coba pratinjau langsung.",
-    start_url: "/",
+      "Foto dan video kenangan kelas XII RPL 1.",
+    start_url: "/memory-kelas",
     scope: "/",
     display: "standalone",
     display_override: ["standalone", "minimal-ui"],
@@ -16,28 +20,28 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#faf7f0",
     lang: "id-ID",
     dir: "ltr",
-    categories: ["education", "productivity"],
+    categories: ["education", "photo", "video"],
     icons: [
       {
-        src: "/icons/icon-192.png",
+        src: icon("/icons/icon-192.png"),
         sizes: "192x192",
         type: "image/png",
         purpose: "any",
       },
       {
-        src: "/icons/icon-512.png",
+        src: icon("/icons/icon-512.png"),
         sizes: "512x512",
         type: "image/png",
         purpose: "any",
       },
       {
-        src: "/icons/icon-maskable-192.png",
+        src: icon("/icons/icon-maskable-192.png"),
         sizes: "192x192",
         type: "image/png",
         purpose: "maskable",
       },
       {
-        src: "/icons/icon-maskable-512.png",
+        src: icon("/icons/icon-maskable-512.png"),
         sizes: "512x512",
         type: "image/png",
         purpose: "maskable",
@@ -45,26 +49,26 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     shortcuts: [
       {
-        name: "Galeri Karya",
-        short_name: "Galeri",
-        description: "Buka galeri karya kelas.",
-        url: "/dashboard",
+        name: "Memory",
+        short_name: "Memory",
+        description: "Lihat foto dan video kenangan kelas.",
+        url: "/memory-kelas",
         icons: [
           {
-            src: "/icons/icon-192.png",
+            src: icon("/icons/icon-192.png"),
             sizes: "192x192",
             type: "image/png",
           },
         ],
       },
       {
-        name: "Profil Kelas",
+        name: "Profil",
         short_name: "Profil",
         description: "Lihat profil dan galeri siswa.",
         url: "/profil-kelas",
         icons: [
           {
-            src: "/icons/icon-192.png",
+            src: icon("/icons/icon-192.png"),
             sizes: "192x192",
             type: "image/png",
           },

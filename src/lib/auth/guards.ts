@@ -39,3 +39,25 @@ export async function getAdminSession(): Promise<AuthSession | null> {
 
   return session?.user.role === "ADMIN" ? session : null;
 }
+
+export type AdminApiAuth =
+  | { ok: true; session: AuthSession }
+  | { ok: false; status: 401 | 403 };
+
+/**
+ * Route-handler guard. Unlike `requireAdmin` it never redirects: API routes
+ * must answer with 401 (no session) or 403 (signed in but not an admin).
+ */
+export async function requireAdminApi(): Promise<AdminApiAuth> {
+  const session = await getSession();
+
+  if (!session) {
+    return { ok: false, status: 401 };
+  }
+
+  if (session.user.role !== "ADMIN") {
+    return { ok: false, status: 403 };
+  }
+
+  return { ok: true, session };
+}

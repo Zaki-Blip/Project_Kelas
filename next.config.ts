@@ -43,6 +43,28 @@ const nextConfig: NextConfig = {
       bodySizeLimit: "4mb",
     },
   },
+  async redirects() {
+    // Project catalogue pages stay in the codebase but are no longer the main
+    // feature. Temporary redirects keep bookmarks working without committing
+    // to a permanent move.
+    return [
+      {
+        source: "/dashboard",
+        destination: "/memory-kelas",
+        permanent: false,
+      },
+      {
+        source: "/projects",
+        destination: "/memory-kelas",
+        permanent: false,
+      },
+      {
+        source: "/projects/:path*",
+        destination: "/memory-kelas",
+        permanent: false,
+      },
+    ];
+  },
   async headers() {
     return [
       {

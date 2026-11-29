@@ -47,12 +47,25 @@
         height: 48px;
         margin-bottom: 20px;
         place-items: center;
+        align-content: center;
+        gap: 1px;
         border: 2px solid var(--ink);
         border-radius: 8px;
         background: var(--yellow);
         box-shadow: 2px 2px 0 var(--ink);
-        font-size: 24px;
-        font-weight: 800;
+        line-height: 1;
+      }
+
+      .mark strong {
+        font-size: 16px;
+        font-weight: 900;
+        letter-spacing: -0.5px;
+      }
+
+      .mark span {
+        font-size: 8px;
+        font-weight: 900;
+        letter-spacing: 0.2px;
       }
 
       p {
@@ -84,7 +97,7 @@
   </head>
   <body>
     <main>
-      <div class="mark" aria-hidden="true">K</div>
+      <div class="mark" aria-hidden="true"><strong>XII</strong><span>RPL 1</span></div>
       <h1>Kamu sedang offline.</h1>
       <p>
         KaryaKelas membutuhkan koneksi internet untuk memuat karya terbaru. Sambungkan

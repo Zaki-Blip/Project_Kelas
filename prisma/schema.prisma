@@ -23,6 +23,11 @@ enum PklStatus {
   REVISION
 }
 
+enum MemoryType {
+  IMAGE
+  VIDEO
+}
+
 model User {
   id           String @id @default(cuid()) @db.VarChar(30)
   fullName     String @map("full_name") @db.VarChar(80)
@@ -244,4 +249,27 @@ model ClassGalleryPhoto {
 
   @@index([activityDate, createdAt, id])
   @@map("class_gallery_photos")
+}
+
+model ClassMemory {
+  id              String     @id @default(cuid()) @db.VarChar(30)
+  type            MemoryType
+  title           String     @db.VarChar(160)
+  caption         String?    @db.VarChar(280)
+  takenAt         DateTime   @map("taken_at") @db.Date
+  mediaUrl        String     @map("media_url") @db.VarChar(2048)
+  posterUrl       String?    @map("poster_url") @db.VarChar(2048)
+  width           Int?
+  height          Int?
+  durationSeconds Int?       @map("duration_seconds")
+  mimeType        String     @map("mime_type") @db.VarChar(100)
+  sizeBytes       Int?       @map("size_bytes")
+  isPublished     Boolean    @default(true) @map("is_published")
+  sortOrder       Int        @default(0) @map("sort_order")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.DateTime(3)
+
+  @@index([isPublished, type, takenAt(sort: Desc)])
+  @@map("class_memories")
 }

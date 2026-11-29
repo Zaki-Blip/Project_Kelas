@@ -1,13 +1,20 @@
 /* global self, caches, fetch, Response, URL */
 
-const CACHE_NAME = "karyakelas-static-v1";
+const CACHE_NAME = "karyakelas-static-v2";
+const ICON_VERSION = "2";
 const STATIC_ASSETS = [
   "/offline.html",
-  "/icon.svg",
-  "/icons/icon-192.png",
-  "/icons/icon-512.png",
-  "/icons/apple-touch-icon.png",
+  "/icon.svg?v=2",
+  `/icons/icon-192.png?v=${ICON_VERSION}`,
+  `/icons/icon-512.png?v=${ICON_VERSION}`,
+  `/icons/icon-maskable-192.png?v=${ICON_VERSION}`,
+  `/icons/icon-maskable-512.png?v=${ICON_VERSION}`,
+  `/icons/apple-touch-icon.png?v=${ICON_VERSION}`,
+  `/icons/icon-32.png?v=${ICON_VERSION}`,
+  `/favicon.ico?v=${ICON_VERSION}`,
 ];
+
+const MEDIA_PATH = /\.(?:mp4|webm|m4v|mov|mp3|m4a|wav|ogg)$/i;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -66,6 +73,14 @@ async function navigationWithOfflineFallback(request) {
   }
 }
 
+function isMediaRequest(request, url) {
+  return (
+    request.destination === "video" ||
+    request.destination === "audio" ||
+    MEDIA_PATH.test(url.pathname)
+  );
+}
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
 
@@ -79,11 +94,18 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // Video/audio range requests must always go to the network. Caching a
+  // partial 206 response would break seeking and waste storage.
+  if (request.headers.has("range") || isMediaRequest(request, url)) {
+    return;
+  }
+
   const isStaticAsset =
     url.pathname.startsWith("/_next/static/") ||
     url.pathname.startsWith("/icons/") ||
     url.pathname.startsWith("/seed/") ||
-    url.pathname === "/icon.svg";
+    url.pathname === "/icon.svg" ||
+    url.pathname === "/favicon.ico";
 
   if (isStaticAsset) {
     event.respondWith(cacheFirst(request));

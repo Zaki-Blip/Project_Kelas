@@ -1,0 +1,298 @@
+.player {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow);
+}
+
+.player:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.stage {
+  position: relative;
+  overflow: hidden;
+  border: var(--border);
+  border-radius: var(--radius);
+  background: #101218;
+  aspect-ratio: 16 / 9;
+}
+
+.video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #101218;
+}
+
+.posterButton {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: #101218;
+  cursor: pointer;
+}
+
+.poster {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.posterButton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(0 0 0 / 52%), transparent 55%);
+}
+
+.posterButton:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -4px;
+}
+
+.playBadge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  display: grid;
+  width: 64px;
+  height: 64px;
+  place-items: center;
+  border: var(--border);
+  border-radius: 999px;
+  background: var(--color-yellow);
+  color: var(--color-ink);
+  font-size: 24px;
+  box-shadow: var(--shadow);
+  transform: translate(-50%, -50%);
+  transition: transform var(--transition);
+}
+
+.posterButton:hover .playBadge,
+.posterButton:focus-visible .playBadge {
+  transform: translate(-50%, -50%) scale(1.05);
+}
+
+.posterLabel {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  z-index: 2;
+  color: #ffffff;
+  font-family: var(--font-heading);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 85%);
+}
+
+.durationBadge {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 2;
+  padding: 3px 8px;
+  border: 2px solid #111111;
+  border-radius: 999px;
+  background: var(--color-yellow);
+  color: var(--color-ink);
+  font-family: var(--font-heading);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.centerPlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  width: 56px;
+  height: 56px;
+  place-items: center;
+  border: var(--border);
+  border-radius: 999px;
+  background: rgb(255 216 61 / 95%);
+  color: var(--color-ink);
+  font-size: 20px;
+  box-shadow: var(--shadow);
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+}
+
+.centerPlay:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.replayButton,
+.retryButton {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  min-height: 44px;
+  padding: 9px 14px;
+  border: var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--color-yellow);
+  color: var(--color-ink);
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: var(--shadow-hover);
+  transform: translateX(-50%);
+  cursor: pointer;
+}
+
+.replayButton:focus-visible,
+.retryButton:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.errorBox {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: rgb(16 18 24 / 92%);
+  color: #ffffff;
+  text-align: center;
+}
+
+.errorText {
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.errorBox .retryButton {
+  position: static;
+  transform: none;
+  justify-self: center;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.controlButton {
+  display: inline-flex;
+  min-width: 40px;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 8px;
+  border: var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-heading);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.controlButton:hover {
+  background: var(--color-yellow);
+}
+
+.controlButton:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.seekLabel {
+  display: flex;
+  min-width: 120px;
+  flex: 1 1 140px;
+  align-items: center;
+}
+
+.seek {
+  width: 100%;
+  accent-color: var(--color-blue);
+}
+
+.seek:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.time {
+  font-family: var(--font-heading);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.caption {
+  display: grid;
+  gap: 2px;
+}
+
+.title {
+  font-family: var(--font-heading);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.date {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.note {
+  color: var(--color-muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+@media (max-width: 639px) {
+  .player {
+    padding: var(--space-2);
+  }
+
+  .playBadge {
+    width: 54px;
+    height: 54px;
+    font-size: 20px;
+  }
+
+  .controls {
+    gap: 4px;
+  }
+
+  .controlButton {
+    min-width: 38px;
+    min-height: 38px;
+    padding-inline: 6px;
+  }
+
+  .time {
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .posterButton:hover .playBadge,
+  .posterButton:focus-visible .playBadge {
+    transform: translate(-50%, -50%);
+  }
+}

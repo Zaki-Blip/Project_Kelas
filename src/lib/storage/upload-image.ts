@@ -19,14 +19,34 @@ export const INVALID_IMAGE_ERROR =
 export const STORAGE_ERROR = "Penyimpanan gambar belum dikonfigurasi.";
 export const UPLOAD_ERROR = "Gagal mengunggah gambar. Coba lagi.";
 
-export type UploadScope = "projects" | "profiles" | "gallery";
+export type UploadScope =
+  | "projects"
+  | "profiles"
+  | "memory-image"
+  | "memory-poster";
+
+/** Blob folder for each upload scope. */
+const UPLOAD_PREFIX: Record<UploadScope, string> = {
+  projects: "projects",
+  profiles: "profiles",
+  "memory-image": "memories/images",
+  "memory-poster": "memories/posters",
+};
 
 export type StoreImageResult =
-  | { ok: true; url: string }
+  | { ok: true; url: string; mimeType: string; sizeBytes: number }
   | { ok: false; error: string };
 
 export function parseUploadScope(value: FormDataEntryValue | null): UploadScope {
-  return value === "profiles" || value === "gallery" ? value : "projects";
+  if (
+    value === "profiles" ||
+    value === "memory-image" ||
+    value === "memory-poster"
+  ) {
+    return value;
+  }
+
+  return "projects";
 }
 
 /** Validates the browser-declared type and size before reading the file bytes. */
@@ -80,7 +100,7 @@ export async function storeValidatedImage(
       return { ok: false, error: INVALID_IMAGE_ERROR };
     }
 
-    const pathname = `${scope}/${randomUUID()}/${randomUUID()}.${extensionFor(detectedType)}`;
+    const pathname = `${UPLOAD_PREFIX[scope]}/${randomUUID()}/${randomUUID()}.${extensionFor(detectedType)}`;
     const blob = await put(pathname, Buffer.from(bytes), {
       access: "public",
       token,
@@ -88,7 +108,12 @@ export async function storeValidatedImage(
       addRandomSuffix: false,
     });
 
-    return { ok: true, url: blob.url };
+    return {
+      ok: true,
+      url: blob.url,
+      mimeType: IMAGE_MIME[detectedType],
+      sizeBytes: bytes.byteLength,
+    };
   } catch (error) {
     console.error("Failed to upload image to Blob.", error);
 

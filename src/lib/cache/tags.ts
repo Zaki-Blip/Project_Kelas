@@ -8,11 +8,11 @@
 export const PROJECTS_TAG = "projects";
 export const TAXONOMIES_TAG = "taxonomies";
 export const PROFILES_TAG = "profiles";
-export const GALLERY_TAG = "gallery";
+export const MEMORIES_TAG = "memories";
 
 export const PUBLIC_DATA_TAGS = [
   PROJECTS_TAG,
   TAXONOMIES_TAG,
   PROFILES_TAG,
-  GALLERY_TAG,
+  MEMORIES_TAG,
 ] as const;

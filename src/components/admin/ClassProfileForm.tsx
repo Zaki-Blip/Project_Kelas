@@ -213,7 +213,7 @@ export function ClassProfileForm({ profile, returnTo }: ClassProfileFormProps) {
 
       <div className={styles.actionBar}>
         <p className={styles.actionHint}>
-          Perubahan akan langsung tampil di halaman Profil Kelas.
+          Perubahan akan langsung tampil di halaman Profil.
         </p>
         <div className={styles.actionButtons}>
           <Button href="/profil-kelas" variant="outline">

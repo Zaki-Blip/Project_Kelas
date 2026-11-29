@@ -3,13 +3,20 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { FeedbackSection } from "@/components/feedback/FeedbackSection";
-import { ProjectGrid } from "@/components/projects/ProjectGrid";
-import { ProjectGridSkeleton } from "@/components/projects/ProjectGridSkeleton";
+import { MemoryMarquee } from "@/components/memory/MemoryMarquee";
+import { MemoryVideoPlayer } from "@/components/memory/MemoryVideoPlayer";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Button } from "@/components/ui/Button";
 import { LoadingStatus } from "@/components/ui/LoadingStatus";
 import { cn } from "@/lib/cn";
-import { getLandingProjects } from "@/lib/projects/queries";
+import {
+  MEMORY_HOME_PHOTO_LIMIT,
+  MEMORY_HOME_VIDEO_LIMIT,
+} from "@/lib/memory/constants";
+import {
+  getLatestMemoryVideos,
+  getMemoryPhotos,
+} from "@/lib/memory/queries";
 import {
   absoluteUrl,
   DEFAULT_OG_IMAGE,
@@ -20,7 +27,7 @@ import {
 import styles from "./home.module.css";
 
 export const metadata: Metadata = {
-  title: { absolute: "KaryaKelas — Katalog Karya Kelas" },
+  title: { absolute: "KaryaKelas — Memory" },
   description: SITE_DESCRIPTION,
   alternates: {
     canonical: "/",
@@ -30,16 +37,14 @@ export const metadata: Metadata = {
     locale: "id_ID",
     url: "/",
     siteName: SITE_NAME,
-    title: "KaryaKelas — Katalog Karya Kelas",
-    description:
-      "Katalog proyek hasil karya siswa XII RPL 1: temukan karya, lihat profil kelas, dan coba pratinjau langsung.",
+    title: "KaryaKelas — Memory",
+    description: "Foto dan video kenangan kelas XII RPL 1.",
     images: [DEFAULT_OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
-    title: "KaryaKelas — Katalog Karya Kelas",
-    description:
-      "Katalog proyek hasil karya siswa XII RPL 1: temukan karya, lihat profil kelas, dan coba pratinjau langsung.",
+    title: "KaryaKelas — Memory",
+    description: "Foto dan video kenangan kelas XII RPL 1.",
     images: [DEFAULT_OG_IMAGE],
   },
 };
@@ -54,85 +59,90 @@ function firstParam(
   return Array.isArray(value) ? value[0] : value;
 }
 
-const features = [
-  {
-    number: "01",
-    title: "Karya terkurasi",
-    description:
-      "Proyek yang tampil sudah melewati kurasi pengelola, dari kelengkapan data sampai status terbit.",
-  },
-  {
-    number: "02",
-    title: "Pencarian cepat",
-    description:
-      "Temukan proyek berdasarkan judul atau pembuat, lalu persempit dengan kategori dan teknologi.",
-  },
-  {
-    number: "03",
-    title: "Pratinjau langsung",
-    description:
-      "Buka detail proyek dan coba versi langsungnya tanpa harus mencari tautan secara manual.",
-  },
-];
-
-function LatestProjectsHeading() {
+function LatestMemoriesHeading() {
   return (
     <div className={styles.latestHead}>
       <div>
-        <p className={styles.eyebrow}>Dari kelas</p>
-        <h2 className={styles.latestTitle}>Karya terbaru</h2>
+        <h2 className={styles.latestTitle}>Memory terbaru</h2>
       </div>
-      <Link href="/dashboard" className={styles.latestLink}>
+      <Link href="/memory-kelas" className={styles.latestLink}>
         Lihat semua <span aria-hidden="true">→</span>
       </Link>
     </div>
   );
 }
 
-async function LatestProjects() {
-  const projects = await getLandingProjects();
+async function LatestMemories() {
+  const [photos, videos] = await Promise.all([
+    getMemoryPhotos(MEMORY_HOME_PHOTO_LIMIT),
+    getLatestMemoryVideos(MEMORY_HOME_VIDEO_LIMIT),
+  ]);
   const collectionJsonLd = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    name: "Karya terbaru KaryaKelas",
-    url: absoluteUrl("/#karya-terbaru"),
+    name: "Memory terbaru",
+    url: absoluteUrl("/#memory-terbaru"),
     isPartOf: { "@id": `${SITE_URL.toString()}#website` },
     mainEntity: {
       "@type": "ItemList",
-      numberOfItems: projects.length,
-      itemListElement: projects.map((project, index) => ({
-        "@type": "ListItem",
-        position: index + 1,
-        name: project.title,
-        url: absoluteUrl(`/projects/${project.slug}`),
-      })),
+      numberOfItems: photos.length + videos.length,
+      itemListElement: [
+        ...photos.map((photo, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: photo.title,
+          url: absoluteUrl("/memory-kelas"),
+        })),
+        ...videos.map((video, index) => ({
+          "@type": "ListItem",
+          position: photos.length + index + 1,
+          name: video.title,
+          url: absoluteUrl("/memory-kelas"),
+        })),
+      ],
     },
   };
 
   return (
     <>
       <JsonLd data={collectionJsonLd} />
-      <section id="karya-terbaru" className={styles.latest}>
+      <section id="memory-terbaru" className={styles.latest}>
         <div className="container">
-          <LatestProjectsHeading />
-          {projects.length > 0 ? (
-            <ProjectGrid projects={projects} />
+          <LatestMemoriesHeading />
+
+          {photos.length > 0 ? (
+            <MemoryMarquee photos={photos} />
           ) : (
-            <p className={styles.latestEmpty}>Belum ada karya yang dipublikasikan.</p>
+            <p className={styles.latestEmpty}>Belum ada foto.</p>
           )}
+
+          {videos.length > 0 ? (
+            <>
+              <h3 className={styles.latestSubhead}>Video terbaru</h3>
+              <div className={styles.memoryVideoGrid}>
+                {videos.map((video) => (
+                  <MemoryVideoPlayer key={video.id} video={video} />
+                ))}
+              </div>
+            </>
+          ) : null}
         </div>
       </section>
     </>
   );
 }
 
-function LatestProjectsFallback() {
+function LatestMemoriesFallback() {
   return (
     <section className={styles.latest} aria-busy="true">
       <div className="container">
-        <LatestProjectsHeading />
-        <LoadingStatus label="Memuat karya terbaru…" />
-        <ProjectGridSkeleton count={6} />
+        <LatestMemoriesHeading />
+        <LoadingStatus label="Memuat memory terbaru…" />
+        <div className={styles.latestSkeletonRow} aria-hidden="true">
+          {Array.from({ length: 5 }).map((_, index) => (
+            <span key={index} className={styles.latestSkeletonCard} />
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -156,11 +166,6 @@ export default async function HomePage({
         description: SITE_DESCRIPTION,
         inLanguage: "id-ID",
         publisher: { "@id": `${SITE_URL.toString()}#organization` },
-        potentialAction: {
-          "@type": "SearchAction",
-          target: `${absoluteUrl("/dashboard")}?q={search_term_string}`,
-          "query-input": "required name=search_term_string",
-        },
       },
       {
         "@type": "EducationalOrganization",
@@ -168,9 +173,9 @@ export default async function HomePage({
         name: SITE_NAME,
         alternateName: "XII RPL 1",
         url: SITE_URL.toString(),
-        logo: absoluteUrl("/icons/icon-512.png"),
+        logo: absoluteUrl("/icons/icon-512.png?v=2"),
         description:
-          "Katalog proyek siswa XII RPL 1 untuk melihat, mencari, dan mencoba karya kelas.",
+          "Foto dan video kenangan kelas XII RPL 1.",
       },
     ],
   };
@@ -183,29 +188,24 @@ export default async function HomePage({
           <div className={styles.copy}>
             <p className={styles.eyebrow}>
               <span className={styles.eyebrowMark} aria-hidden="true" />
-              Katalog karya kelas
+              Memory
             </p>
             <h1 className={styles.title}>
-              Karya nyata,
+              Kenangan kelas,
               <br />
-              <span className={styles.highlight}>dari kelas kami.</span>
+              <span className={styles.highlight}>dalam satu tempat.</span>
             </h1>
             <p className={styles.lead}>
-              Lihat, cari, dan coba proyek karya siswa. Setiap karya punya
-              cerita, tim, dan teknologi.
+              Foto dan video kenangan kelas XII RPL 1.
             </p>
             <div className={styles.actions}>
-              <Button href="/dashboard" size="lg">
-                Buka Galeri
+              <Button href="/memory-kelas" size="lg">
+                Buka Memory
               </Button>
               <Button href="/about" variant="secondary" size="lg">
-                Tentang KaryaKelas
+                Tentang
               </Button>
             </div>
-            <p className={styles.note}>
-              Galeri, detail proyek, dan pratinjau langsung terbuka tanpa
-              perlu masuk.
-            </p>
           </div>
 
           <div className={styles.visual} aria-hidden="true">
@@ -216,11 +216,11 @@ export default async function HomePage({
                   <span />
                   <span />
                 </span>
-                <span className={styles.visualLabel}>katalog / pratinjau</span>
+                <span className={styles.visualLabel}>memory</span>
               </div>
               <div className={styles.visualBody}>
                 <div className={styles.visualSidebar}>
-                  <span className={styles.sidebarBrand}>K</span>
+                  <span className={styles.sidebarBrand}>XII</span>
                   <span />
                   <span />
                   <span />
@@ -245,58 +245,17 @@ export default async function HomePage({
                 </div>
               </div>
             </div>
-            <span className={styles.stickerBlue}>Cari</span>
-            <span className={styles.stickerYellow}>Pratinjau</span>
+            <span className={styles.stickerBlue}>Foto</span>
+            <span className={styles.stickerYellow}>Video</span>
           </div>
         </div>
       </section>
 
-      <Suspense fallback={<LatestProjectsFallback />}>
-        <LatestProjects />
+      <Suspense fallback={<LatestMemoriesFallback />}>
+        <LatestMemories />
       </Suspense>
 
-      <section className={styles.purpose}>
-        <div className="container">
-          <div className={styles.sectionHead}>
-            <p className={styles.eyebrow}>Mengapa KaryaKelas?</p>
-            <h2 className={styles.sectionTitle}>Dibuat untuk melihat karya dengan lebih mudah.</h2>
-          </div>
-          <div className={styles.featureGrid}>
-            {features.map((feature) => (
-              <article key={feature.number} className={styles.featureCard}>
-                <span className={styles.featureNumber}>{feature.number}</span>
-                <h3>{feature.title}</h3>
-                <p>{feature.description}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
       <FeedbackSection showSuccess={feedbackSuccess} />
-
-      <section className={styles.ctaSection}>
-        <div className={cn("container", styles.ctaCard)}>
-          <div>
-            <p className={styles.eyebrow}>Siap menjelajah?</p>
-            <h2 className={styles.ctaTitle}>
-              Buka galeri dan lihat karya kelas.
-            </h2>
-            <p className={styles.ctaText}>
-              Lihat detail proyek, kenali timnya, dan coba pratinjau langsung
-              tanpa akun.
-            </p>
-          </div>
-          <div className={styles.ctaActions}>
-            <Button href="/dashboard" size="lg">
-              Buka Galeri
-            </Button>
-            <Button href="/about" variant="outline" size="lg">
-              Tentang
-            </Button>
-          </div>
-        </div>
-      </section>
     </>
   );
 }

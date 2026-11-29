@@ -2,13 +2,13 @@ import { resolveSiteUrl } from "@/lib/site-url";
 
 export const SITE_NAME = "KaryaKelas";
 export const SITE_DESCRIPTION =
-  "Katalog proyek hasil karya siswa: temukan karya, buka detail, dan coba pratinjau langsung.";
+  "Foto dan video kenangan kelas XII RPL 1.";
 export const SITE_URL = resolveSiteUrl();
 export const DEFAULT_OG_IMAGE = {
   url: "/opengraph-image",
   width: 1200,
   height: 630,
-  alt: "KaryaKelas — Katalog Karya Kelas XII RPL 1",
+  alt: "KaryaKelas — Memory",
 };
 
 export function absoluteUrl(path: string): string {

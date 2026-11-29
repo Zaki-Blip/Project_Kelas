@@ -2,6 +2,7 @@ import Link from "next/link";
 import { headers } from "next/headers";
 
 import { LogoutButton } from "@/components/auth/LogoutButton";
+import { BrandMark } from "@/components/brand/BrandMark";
 import { getCurrentUser } from "@/lib/auth/session";
 import { cn } from "@/lib/cn";
 import styles from "./SiteHeader.module.css";
@@ -24,23 +25,14 @@ export async function SiteHeader() {
       isActive: (path) => path === "/",
     },
     {
-      href: "/dashboard",
-      label: "Galeri",
+      href: "/memory-kelas",
+      label: "Memory",
       isActive: (path) =>
-        path === "/dashboard" ||
-        path.startsWith("/dashboard/") ||
-        path === "/projects" ||
-        path.startsWith("/projects/"),
-    },
-    {
-      href: "/galeri-kelas",
-      label: "Galeri Kelas",
-      isActive: (path) =>
-        path === "/galeri-kelas" || path.startsWith("/galeri-kelas/"),
+        path === "/memory-kelas" || path.startsWith("/memory-kelas/"),
     },
     {
       href: "/profil-kelas",
-      label: "Profil Kelas",
+      label: "Profil",
       isActive: (path) =>
         path === "/profil-kelas" || path.startsWith("/profil-kelas/"),
     },
@@ -70,8 +62,8 @@ export async function SiteHeader() {
   return (
     <header className={styles.header}>
       <div className={cn("container", styles.inner)}>
-        <Link href="/" className={styles.brand} aria-label="KaryaKelas, beranda">
-          <span className={styles.brandMark} aria-hidden="true" />
+        <Link href="/" className={styles.brand} aria-label="XII RPL 1, kembali ke beranda">
+          <BrandMark size={40} decorative />
           <span className={styles.brandName}>KaryaKelas</span>
         </Link>
 

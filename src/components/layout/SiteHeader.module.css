@@ -24,25 +24,6 @@
   letter-spacing: -0.02em;
 }
 
-.brandMark {
-  display: grid;
-  width: 38px;
-  height: 38px;
-  place-items: center;
-  border: var(--border);
-  border-radius: var(--radius);
-  background: var(--color-yellow);
-  box-shadow: var(--shadow-hover);
-  font-family: var(--font-heading);
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.brandMark::before {
-  content: "K";
-}
-
 .brandName {
   white-space: nowrap;
 }

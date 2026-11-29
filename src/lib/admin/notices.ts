@@ -29,7 +29,7 @@ const notices: Record<string, AdminNoticeData> = {
   "pkl-not-found": { kind: "error", message: "Laporan PKL tidak ditemukan." },
   "profile-updated": {
     kind: "success",
-    message: "Profil kelas berhasil disimpan.",
+    message: "Profil berhasil disimpan.",
   },
   "student-created": {
     kind: "success",
@@ -47,21 +47,21 @@ const notices: Record<string, AdminNoticeData> = {
     kind: "error",
     message: "Profil siswa tidak ditemukan.",
   },
-  "gallery-created": {
+  "memory-created": {
     kind: "success",
-    message: "Foto berhasil ditambahkan.",
+    message: "Memory berhasil ditambahkan.",
   },
-  "gallery-updated": {
+  "memory-updated": {
     kind: "success",
-    message: "Perubahan foto berhasil disimpan.",
+    message: "Perubahan memory berhasil disimpan.",
   },
-  "gallery-deleted": {
+  "memory-deleted": {
     kind: "success",
-    message: "Foto berhasil dihapus.",
+    message: "Memory berhasil dihapus.",
   },
-  "gallery-not-found": {
+  "memory-not-found": {
     kind: "error",
-    message: "Foto tidak ditemukan.",
+    message: "Memory tidak ditemukan.",
   },
   "not-found": { kind: "error", message: "Project tidak ditemukan." },
   invalid: {

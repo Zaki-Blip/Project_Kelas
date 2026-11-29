@@ -18,23 +18,20 @@ import { absoluteUrl, DEFAULT_OG_IMAGE, SITE_URL } from "@/lib/seo";
 import styles from "./profil-kelas.module.css";
 
 export const metadata: Metadata = {
-  title: "Profil Kelas",
-  description:
-    "Kenali kelas, lihat foto siswa, dan temukan tautan sosial mereka.",
+  title: "Profil",
+  description: "Profil kelas XII RPL 1.",
   alternates: {
     canonical: "/profil-kelas",
   },
   openGraph: {
-    title: "Profil Kelas XII RPL 1 — KaryaKelas",
-    description:
-      "Kenali kelas, lihat foto siswa, dan temukan tautan sosial mereka.",
+    title: "Profil — KaryaKelas",
+    description: "Profil kelas XII RPL 1.",
     images: [DEFAULT_OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Profil Kelas XII RPL 1 — KaryaKelas",
-    description:
-      "Kenali kelas, lihat foto siswa, dan temukan tautan sosial mereka.",
+    title: "Profil — KaryaKelas",
+    description: "Profil kelas XII RPL 1.",
     images: [DEFAULT_OG_IMAGE],
   },
 };
@@ -51,7 +48,7 @@ export default async function ClassProfilePage() {
     photoPath: isAllowedImagePath(student.photoPath) ? student.photoPath : "",
   }));
 
-  const className = classProfile?.className ?? "Profil Kelas";
+  const className = classProfile?.className ?? "Profil";
   const classPhotoPath =
     classProfile?.photoPath && isAllowedImagePath(classProfile.photoPath)
       ? classProfile.photoPath
@@ -75,6 +72,7 @@ export default async function ClassProfilePage() {
       "@type": "EducationalOrganization",
       name: className,
       url: absoluteUrl("/profil-kelas"),
+      logo: absoluteUrl("/icons/icon-512.png?v=2"),
       ...(classProfile?.tagline ? { slogan: classProfile.tagline } : {}),
       ...(classProfile?.description
         ? { description: classProfile.description }
@@ -97,10 +95,10 @@ export default async function ClassProfilePage() {
     <>
       <JsonLd data={profileJsonLd} />
       <section className={cn("container", styles.page)}>
-      <nav className={styles.backNav} aria-label="Navigasi profil kelas">
+      <nav className={styles.backNav} aria-label="Navigasi profil">
         <Link href="/dashboard" className={styles.backLink}>
           <span aria-hidden="true">←</span>
-          Kembali ke Galeri
+          Kembali
         </Link>
       </nav>
 
@@ -127,7 +125,7 @@ export default async function ClassProfilePage() {
         </div>
 
         <div className={styles.heroBody}>
-          <p className={styles.eyebrow}>Profil Kelas</p>
+          <p className={styles.eyebrow}>Profil</p>
           <h1 id="judul-profil-kelas" className={styles.title}>
             {className}
           </h1>
@@ -144,24 +142,17 @@ export default async function ClassProfilePage() {
               ))}
             </div>
           ) : (
-            <p className={styles.descriptionMuted}>
-              {classProfile
-                ? "Belum ada deskripsi kelas."
-                : "Profil kelas belum diatur oleh admin."}
-            </p>
+            <p className={styles.descriptionMuted}>Belum ada deskripsi kelas.</p>
           )}
 
           <div className={styles.heroMeta}>
             <span className={styles.countBadge}>{students.length} siswa tampil</span>
-            {classProfile ? (
-              <span className={styles.metaNote}>Terhubung lewat karya dan cerita.</span>
-            ) : null}
           </div>
 
           {isAdmin ? (
             <div className={styles.adminActions}>
               <Button href="/admin/profil-kelas" variant="secondary">
-                Kelola Profil Kelas
+                Kelola Profil
               </Button>
             </div>
           ) : null}
@@ -171,13 +162,9 @@ export default async function ClassProfilePage() {
       <section className={styles.section} aria-labelledby="anggota-kelas">
         <div className={styles.sectionHeader}>
           <div className={styles.sectionHeading}>
-            <p className={styles.eyebrow}>Galeri Siswa</p>
             <h2 id="anggota-kelas" className={styles.sectionTitle}>
-              Wajah di balik karya
+              Siswa
             </h2>
-            <p className={styles.sectionText}>
-              Klik foto siswa untuk melihat bio dan tautan sosial.
-            </p>
           </div>
           <span className={styles.countBadge}>{students.length} profil</span>
         </div>
@@ -187,9 +174,6 @@ export default async function ClassProfilePage() {
         ) : (
           <div className={styles.empty}>
             <h3 className={styles.emptyTitle}>Belum ada profil siswa.</h3>
-            <p className={styles.emptyText}>
-              Profil siswa yang ditambahkan pengelola akan tampil di sini.
-            </p>
           </div>
         )}
       </section>

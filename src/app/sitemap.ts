@@ -19,19 +19,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     {
-      url: absoluteUrl("/dashboard"),
+      url: absoluteUrl("/memory-kelas"),
       lastModified,
       changeFrequency: "daily",
       priority: 0.9,
     },
     {
       url: absoluteUrl("/profil-kelas"),
-      lastModified,
-      changeFrequency: "weekly",
-      priority: 0.7,
-    },
-    {
-      url: absoluteUrl("/galeri-kelas"),
       lastModified,
       changeFrequency: "weekly",
       priority: 0.7,
