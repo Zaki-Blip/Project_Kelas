@@ -39,7 +39,7 @@ const envSchema = z.object({
   BLOB_READ_WRITE_TOKEN: z.string().optional(),
   FORMSPREE_ENDPOINT: z.string().optional(),
   PREVIEW_ALLOWED_HOSTS: z.string().default("*.vercel.app"),
-  MEMORY_MAX_VIDEO_MB: z.coerce.number().int().min(1).max(500).default(50),
+  MEMORY_MAX_VIDEO_MB: z.coerce.number().int().min(1).max(500).default(100),
 });
 
 const parsed = envSchema.safeParse({

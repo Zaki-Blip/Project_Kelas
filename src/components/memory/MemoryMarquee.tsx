@@ -34,7 +34,6 @@ export function MemoryMarquee({ photos }: MemoryMarqueeProps) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const [viewportWidth, setViewportWidth] = useState(FALLBACK_VIEWPORT);
-  const [userPaused, setUserPaused] = useState(false);
   const [holding, setHolding] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 
@@ -105,14 +104,6 @@ export function MemoryMarquee({ photos }: MemoryMarqueeProps) {
     <section className={styles.marquee} aria-label="Foto memory">
       <div className={styles.toolbar}>
         <p className={styles.count}>{photos.length} foto terbaru</p>
-        <button
-          type="button"
-          className={styles.pauseButton}
-          onClick={() => setUserPaused((current) => !current)}
-          aria-pressed={userPaused}
-        >
-          {userPaused ? "Putar gerakan" : "Jeda gerakan"}
-        </button>
       </div>
 
       <div
@@ -122,9 +113,8 @@ export function MemoryMarquee({ photos }: MemoryMarqueeProps) {
         onPointerUp={releaseHold}
         onPointerCancel={releaseHold}
         onPointerLeave={releaseHold}
-        data-paused={userPaused || holding ? "true" : undefined}
       >
-        <div className={cn(styles.track, userPaused || holding ? styles.paused : null)} style={trackStyle}>
+        <div className={cn(styles.track, holding ? styles.paused : null)} style={trackStyle}>
           {[0, 1].map((setIndex) => (
             <ul
               key={setIndex}

@@ -18,7 +18,7 @@ vi.mock("@/lib/auth/rate-limit", () => ({
 }));
 
 vi.mock("@/lib/env", () => ({
-  env: { BLOB_READ_WRITE_TOKEN: "test-token", MEMORY_MAX_VIDEO_MB: 50 },
+  env: { BLOB_READ_WRITE_TOKEN: "test-token", MEMORY_MAX_VIDEO_MB: 100 },
 }));
 
 vi.mock("@/lib/security/origin", () => ({

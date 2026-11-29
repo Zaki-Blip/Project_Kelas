@@ -64,7 +64,7 @@ Memory XII RPL 1: kumpulan foto dan video kenangan kelas. Aplikasi ini juga memp
    BLOB_READ_WRITE_TOKEN=""
    FORMSPREE_ENDPOINT=""
    PREVIEW_ALLOWED_HOSTS="*.vercel.app"
-   MEMORY_MAX_VIDEO_MB="50"
+   MEMORY_MAX_VIDEO_MB="100"
    SEED_DEMO_DATA="true"
    ```
 
@@ -104,7 +104,7 @@ Set `SEED_DEMO_DATA="false"` untuk deployment nyata. Seed bersifat idempotent, t
 | `BLOB_READ_WRITE_TOKEN` | Upload | Token Vercel Blob. Upload gagal dengan pesan yang jelas jika kosong. |
 | `FORMSPREE_ENDPOINT` | Saran | Endpoint Formspree untuk kotak saran beranda, misalnya `https://formspree.io/f/xxxxxxxx`. Jika kosong, form menampilkan pesan belum aktif. |
 | `PREVIEW_ALLOWED_HOSTS` | Tidak | Daftar host preview dipisah koma. Mendukung wildcard, misalnya `*.vercel.app,*.netlify.app`. |
-| `MEMORY_MAX_VIDEO_MB` | Tidak | Batas ukuran video Memory (1–500 MB). Default `50`. Dipakai token upload klien dan verifikasi `head()`. |
+| `MEMORY_MAX_VIDEO_MB` | Tidak | Batas ukuran video Memory (1–500 MB). Default `100`. Dipakai token upload klien dan verifikasi `head()`. |
 | `SEED_DEMO_DATA` | Seed | Set `true` untuk membuat project, laporan PKL, profil kelas/siswa, dan 6 foto Memory demo. Tidak ada video demo. |
 
 ## Akses admin
@@ -173,7 +173,7 @@ Server Action mengirim jenis tanggapan, isi tanggapan, sumber halaman, dan waktu
 ## Alur Memory
 
 - `/memory-kelas` terbuka untuk publik dan menampilkan dua bagian: **Foto** (marquee) dan **Video** (grid).
-- Foto: maksimal 40 foto terbaru yang dipublikasikan. Marquee memakai CSS murni (`translate3d` + `@keyframes`), dua set identik, durasi satu putaran `max(45, jumlahFoto × 8)` detik. Animasi berhenti saat hover, focus-within, disentuh/ditahan, atau lewat tombol **Jeda/Putar gerakan**. Dengan `prefers-reduced-motion: reduce`, animasi berhenti dan baris menjadi scroll horizontal dengan scroll-snap.
+- Foto: maksimal 40 foto terbaru yang dipublikasikan. Marquee memakai CSS murni (`translate3d` + `@keyframes`), dua set identik, durasi satu putaran `max(45, jumlahFoto × 8)` detik. Animasi berhenti saat hover, focus-within, atau disentuh/ditahan. Dengan `prefers-reduced-motion: reduce`, animasi berhenti dan baris menjadi scroll horizontal dengan scroll-snap.
 - Klik/Enter pada foto membuka lightbox; navigasi hanya melewati 40 foto asli, bukan duplikat marquee.
 - Video: 9 video per halaman (`?halaman=`). Tidak ada autoplay di mana pun. Tampilan awal hanya poster 16:9, durasi, dan tombol putar. Setelah diputar, kontrol menampilkan Putar/Jeda, ±10 detik, slider posisi (dengan `aria-valuetext`), waktu berjalan/total, senyap/suarakan, dan layar penuh (fallback `webkitEnterFullscreen` untuk iOS).
 - Keyboard pada pemutar: Spasi/K, panah kiri/kanan ±5 detik, J/L ±10 detik, M senyap, F layar penuh. Shortcut tidak aktif saat fokus berada di slider.
@@ -238,7 +238,7 @@ Target: Vercel untuk aplikasi, MySQL hosted (misalnya TiDB Cloud atau Railway) u
 3. Set `AUTH_SECRET` ke string acak minimal 32 karakter, misalnya hasil `openssl rand -base64 32`.
 4. Buat Vercel Blob store dan set `BLOB_READ_WRITE_TOKEN`.
 5. Buat form Formspree dan set `FORMSPREE_ENDPOINT` ke endpoint form tersebut.
-6. Set `PREVIEW_ALLOWED_HOSTS` sesuai domain preview yang diizinkan, dan `MEMORY_MAX_VIDEO_MB` bila batas video 50 MB tidak sesuai (misalnya `25` atau `100`).
+6. Set `PREVIEW_ALLOWED_HOSTS` sesuai domain preview yang diizinkan, dan `MEMORY_MAX_VIDEO_MB` bila batas video 100 MB tidak sesuai (misalnya `25` atau `200`).
 7. Jalankan migrasi production. Migrasi terbaru bersifat aditif:
    - `20261121100000_project_student_attribution` menambahkan relasi pembuat/anggota project ke `student_profiles` dan mengisi data lama berdasarkan nama.
    - `20261127120000_add_class_gallery` tetap ada di riwayat migrasi; tabel `class_gallery_photos` tidak lagi dipakai.
@@ -293,7 +293,7 @@ Smoke test production pada environment ini memverifikasi:
 
 QA manual yang masih perlu dilakukan (butuh database dan Blob nyata):
 
-- Marquee: kecepatan, pause hover/focus/tombol, perilaku `prefers-reduced-motion`, dan lightbox hanya melewati foto asli.
+- Marquee: kecepatan, pause hover/focus/sentuh, perilaku `prefers-reduced-motion`, dan lightbox hanya melewati foto asli.
 - Player video: kontrol, keyboard, hanya satu video berputar, error/retry, putar ulang, dan layar penuh (termasuk iOS).
 - Admin Memory: tambah/edit/hapus foto, cropper, upload video multipart + progress + batal, slider poster, filter tipe, dan paginasi.
 - Logo/ikon di 16/32/48/180/192/512 px sudah diperiksa secara visual dari hasil render Sharp; favicon `.ico` belum diuji di browser nyata.

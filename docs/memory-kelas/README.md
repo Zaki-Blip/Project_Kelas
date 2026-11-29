@@ -68,7 +68,7 @@ Tombol **Batal** memanggil `discardMemoryUploadAction()` yang hanya menghapus UR
 - Durasi `max(45, jumlahFoto × 8)` detik lewat CSS variable `--memory-marquee-duration`.
 - Set kedua `aria-hidden` + `inert` + `tabIndex -1`.
 - Jika foto sedikit, set diulang hingga setengah track lebih lebar dari viewport (`getMarqueeRepeatCount`).
-- Pause: hover, `:focus-within`, pointer down, dan tombol "Jeda/Putar gerakan".
+- Pause: hover, `:focus-within`, dan pointer down.
 - `prefers-reduced-motion: reduce`: animasi dimatikan, set duplikat disembunyikan, baris menjadi scroll horizontal + scroll-snap.
 - Lightbox hanya menerima daftar foto asli; duplikat tidak menambah item navigasi.
 
