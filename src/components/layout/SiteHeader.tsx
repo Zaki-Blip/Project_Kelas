@@ -45,7 +45,7 @@ export async function SiteHeader() {
     ...(isAdmin
       ? [
           {
-            href: "/admin",
+            href: "/admin/memory-kelas",
             label: "Admin",
             isActive: (path: string) =>
               path === "/admin" || path.startsWith("/admin/"),

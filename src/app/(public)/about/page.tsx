@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import { AboutFlipCards } from "@/components/explain/AboutFlipCards";
+import { AboutRoleGuide } from "@/components/explain/AboutRoleGuide";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
@@ -62,6 +64,42 @@ export default async function AboutPage() {
           <Button href="/" variant="outline" size="lg">
             Ke Beranda
           </Button>
+        </div>
+      </section>
+
+      <section
+        className={styles.guideSection}
+        aria-labelledby="peran-karyakelas"
+      >
+        <div className="container">
+          <div className={styles.sectionHead}>
+            <p className={styles.eyebrow}>Alur & Peran</p>
+            <h2 id="peran-karyakelas" className={styles.sectionTitle}>
+              Bagaimana KaryaKelas bekerja untukmu?
+            </h2>
+            <p className={styles.sectionText}>
+              Pilih peran di bawah untuk melihat apa saja yang bisa kamu lakukan di dalam aplikasi.
+            </p>
+          </div>
+          <AboutRoleGuide />
+        </div>
+      </section>
+
+      <section
+        className={styles.principlesSection}
+        aria-labelledby="kenapa-karyakelas"
+      >
+        <div className="container">
+          <div className={styles.sectionHead}>
+            <p className={styles.eyebrow}>Kenapa KaryaKelas?</p>
+            <h2 id="kenapa-karyakelas" className={styles.sectionTitle}>
+              Tiga hal, satu kelas.
+            </h2>
+            <p className={styles.sectionText}>
+              Klik kartu untuk membalik dan melihat penjelasannya.
+            </p>
+          </div>
+          <AboutFlipCards />
         </div>
       </section>
     </>

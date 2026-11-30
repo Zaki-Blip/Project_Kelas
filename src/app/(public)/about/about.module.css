@@ -51,6 +51,12 @@
   letter-spacing: -0.04em;
 }
 
+.sectionText {
+  max-width: 62ch;
+  color: var(--color-muted);
+  font-size: 15px;
+}
+
 .principlesGrid {
   display: grid;
   gap: var(--space-4);
@@ -90,6 +96,12 @@
 
 .adminSection {
   padding-block: var(--space-8) var(--space-9);
+}
+
+.guideSection {
+  padding-block: var(--space-8);
+  border-bottom: var(--border);
+  background: var(--color-bg);
 }
 
 .adminCard {

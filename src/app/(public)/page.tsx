@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { FeedbackSection } from "@/components/feedback/FeedbackSection";
+import { HomePlayground } from "@/components/explain/HomePlayground";
 import { MemoryMarquee } from "@/components/memory/MemoryMarquee";
 import { MemoryVideoPlayer } from "@/components/memory/MemoryVideoPlayer";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -254,6 +255,8 @@ export default async function HomePage({
       <Suspense fallback={<LatestMemoriesFallback />}>
         <LatestMemories />
       </Suspense>
+
+      <HomePlayground />
 
       <FeedbackSection showSuccess={feedbackSuccess} />
     </>

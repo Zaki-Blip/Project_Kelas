@@ -49,6 +49,41 @@ const nextConfig: NextConfig = {
     // to a permanent move.
     return [
       {
+        source: "/admin",
+        destination: "/admin/memory-kelas",
+        permanent: false,
+      },
+      {
+        source: "/admin/projects",
+        destination: "/admin/memory-kelas",
+        permanent: false,
+      },
+      {
+        source: "/admin/projects/:path*",
+        destination: "/admin/memory-kelas",
+        permanent: false,
+      },
+      {
+        source: "/admin/categories",
+        destination: "/admin/memory-kelas",
+        permanent: false,
+      },
+      {
+        source: "/admin/categories/:path*",
+        destination: "/admin/memory-kelas",
+        permanent: false,
+      },
+      {
+        source: "/admin/technologies",
+        destination: "/admin/memory-kelas",
+        permanent: false,
+      },
+      {
+        source: "/admin/technologies/:path*",
+        destination: "/admin/memory-kelas",
+        permanent: false,
+      },
+      {
         source: "/dashboard",
         destination: "/memory-kelas",
         permanent: false,

@@ -27,7 +27,7 @@ export async function SiteFooter() {
           <Link href="/memory-kelas">Memory</Link>
           <Link href="/profil-kelas">Profil</Link>
           <Link href="/laporan-pkl">Laporan PKL</Link>
-          {isAdmin ? <Link href="/admin">Admin</Link> : null}
+          {isAdmin ? <Link href="/admin/memory-kelas">Admin</Link> : null}
           <Link href="/about">Tentang</Link>
         </nav>
 
